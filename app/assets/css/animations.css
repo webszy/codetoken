@@ -1,0 +1,75 @@
+@keyframes ct-menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes ct-word-in {
+  from {
+    transform: translateY(110%);
+  }
+
+  to {
+    transform: none;
+  }
+}
+
+#hero-title > span.inline-block > span.inline-block {
+  animation: ct-word-in 0.72s var(--ease-smooth) both;
+}
+
+#hero-title > span.inline-block:nth-child(1) > span.inline-block {
+  animation-delay: 0.04s;
+}
+
+#hero-title > span.inline-block:nth-child(2) > span.inline-block {
+  animation-delay: 0.12s;
+}
+
+#hero-title > span.inline-block:nth-child(3) > span.inline-block {
+  animation-delay: 0.2s;
+}
+
+#hero-title > span.inline-block:nth-child(4) > span.inline-block {
+  animation-delay: 0.28s;
+}
+
+.reveal.reveal-wait {
+  opacity: 0;
+  transform: translateY(40px);
+}
+
+.reveal.reveal-wait.is-in {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity var(--duration-reveal) var(--ease-smooth),
+    transform var(--duration-reveal) var(--ease-smooth);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+
+  .reveal.reveal-wait,
+  .reveal.reveal-wait.is-in {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  #hero-title > span.inline-block > span.inline-block {
+    animation: none;
+  }
+}

@@ -1,0 +1,9 @@
+@import "tailwindcss" source(none);
+@source "../../components/**/*.{vue,ts}";
+@source "../../layouts/**/*.vue";
+@source "../../pages/**/*.vue";
+@source "../../app.vue";
+@source "../../error.vue";
+
+@import "./tokens.css";
+@import "./animations.css";

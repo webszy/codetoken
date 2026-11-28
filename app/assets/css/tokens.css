@@ -1,0 +1,141 @@
+/*
+ * Design tokens extracted from the NexAgent template.
+ * Components should use these variables or the Tailwind theme below
+ * instead of introducing new hard-coded colors.
+ */
+:root {
+  --background: #05060b;
+  --foreground: #eef1f7;
+  --card: #0b1020;
+  --card-foreground: #ffffff;
+  --popover: #0b1020;
+  --popover-foreground: #ffffff;
+  --primary: #2a55d6;
+  --primary-foreground: #ffffff;
+  --secondary: #11182b;
+  --secondary-foreground: #ffffff;
+  --muted: #0b1020;
+  --muted-foreground: #ffffff99;
+  --accent: #11182b;
+  --accent-foreground: #ffffff;
+  --destructive: #e5484d;
+  --border: #ffffff1a;
+  --input: #ffffff1f;
+  --ring: #2a55d6;
+  --radius: 0.625rem;
+
+  --electric: #2a55d6;
+  --sky: #8fb0ff;
+  --ink: #1a1a1c;
+  --navy: #0f2a6b;
+  --ice: #e3ecff;
+  --sand: #05060b;
+  --mist: #f8f9fa;
+  --midnight: #050e2b;
+  --surface: #0b1020;
+  --surface-raised: #121a2e;
+  --tint: #e4ebfa;
+  --line: #ffffff1f;
+  --hairline: #94aecf1c;
+  --danger: #e5484d;
+  --success: #1fb866;
+  --warning: #f5a524;
+
+  --gradient-footer: linear-gradient(180deg, #000000 0%, #030820 55%, #050e2b 100%);
+  --gradient-cta: linear-gradient(180deg, #0f2a6b 0%, #1a3c99 62%, #2a55d6 100%);
+
+  --font-app-sans: "Inter", "Inter Fallback", ui-sans-serif, system-ui, sans-serif;
+  --font-app-mono: "Geist Mono", "Geist Mono Fallback", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-app-heading: "Inter Tight", "Inter Tight Fallback", "Inter", sans-serif;
+
+  --text-sm: 0.875rem;
+  --text-sm-line: calc(1.25 / 0.875);
+  --leading-tight: 1.25;
+  --leading-body: 1.5;
+  --tracking-heading: -0.012em;
+  --tracking-display: -0.015em;
+
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-card: 32px;
+  --radius-card-md: 40px;
+  --radius-nav: 22px;
+  --radius-control: 12px;
+
+  --shadow-glow: 0 0 0 1px #2a55d659, 0 10px 30px -8px #2a55d68c, 0 0 42px -6px #2a55d673;
+  --shadow-lift: 0 32px 64px -28px #000000d9, 0 14px 28px -16px #0009, 0 0 48px -20px #2a55d673;
+  --shadow-nav: 0 16px 40px -16px rgba(0, 0, 0, 0.55);
+
+  --container: 1280px;
+  --container-narrow: 980px;
+  --header-max: 1280px;
+  --header-max-scrolled: 1120px;
+  --section-x: 20px;
+  --section-x-md: 40px;
+  --section-x-xl: 80px;
+  --section-y: 72px;
+  --section-y-md: 96px;
+  --section-y-xl: 112px;
+
+  --duration-fast: 200ms;
+  --duration-base: 300ms;
+  --duration-medium: 500ms;
+  --duration-reveal: 900ms;
+  --duration-roll: 1.6s;
+  --duration-highlight: 650ms;
+  --duration-marquee: 40s;
+
+  --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-swing: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-out: cubic-bezier(0, 0, 0.2, 1);
+  --ease-highlight: cubic-bezier(0.7, 0, 0.2, 1);
+}
+
+@theme inline {
+  --font-sans: var(--font-app-sans);
+  --font-mono: var(--font-app-mono);
+  --font-heading: var(--font-app-heading);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-electric: var(--electric);
+  --color-sky: var(--sky);
+  --color-ink: var(--ink);
+  --color-navy: var(--navy);
+  --color-ice: var(--ice);
+  --color-sand: var(--sand);
+  --color-mist: var(--mist);
+  --color-midnight: var(--midnight);
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-tint: var(--tint);
+  --color-line: var(--line);
+  --color-hairline: var(--hairline);
+  --color-danger: var(--danger);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+
+  --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-swing: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
