@@ -1,8 +1,8 @@
 import { DomUtils, parseDocument } from 'htmlparser2'
 import type { Provider } from '../../../../app/types/catalog.ts'
-import type { AvailabilityHistory, ServiceStatus, StatusIncident } from '../../../../app/types/status.ts'
-import { componentState } from '../../../../shared/status.ts'
-import { cachedSource, list, number, record, seconds, text } from '../source.ts'
+import type { AvailabilityHistory, ComponentStatus, ServiceStatus, StatusIncident } from '../../../../app/types/status.ts'
+import { compareSourceFreshness, componentState } from '../../../../shared/status.ts'
+import { cachedSource, list, number, record, seconds, text, type Snapshot } from '../source.ts'
 import { asFeed, componentList, incidentState, officialUrl, report, state, type Dependencies, type ProviderStatusAdapter } from './common.ts'
 
 const pageId = 6410630422455
@@ -31,6 +31,22 @@ export function deepseekPage(body: string) {
   })
   if (components.every(c => c.status === 'unknown')) throw new Error('Unrecognized component badges')
   return { data: { components } }
+}
+type ComponentSnapshot = Snapshot<{ components: ComponentStatus[] }>
+function mergeCurrentComponents(page: ComponentSnapshot, active: ComponentSnapshot): ComponentSnapshot {
+  const snapshots = [page, active].sort((a, b) => compareSourceFreshness(a.source, b.source))
+  const source = snapshots[0]!.source
+  const components = (page.data?.components ?? active.data?.components ?? []).map(({ id, name }) => {
+    const readings = snapshots.flatMap(snapshot => {
+      const component = snapshot.data?.components.find(c => c.id === id)
+      return component && component.status !== 'unknown' ? [{ ...component, statusSource: snapshot.source }] : []
+    })
+    const fresh = readings.filter(reading => reading.statusSource.freshness === 'fresh')
+    const current = fresh.length ? fresh : readings
+    const status = componentState(current)
+    return current.find(c => c.status === status) ?? { id, name, status, statusSource: source }
+  })
+  return { source, data: { components } }
 }
 const validComponent = (id: unknown): id is string => typeof id === 'string' && Object.hasOwn(coding, id)
 function windowAt(now: number) {
@@ -129,9 +145,7 @@ export function deepseekAdapter(p: Provider, { get, clock }: Dependencies): Prov
       const names = new Set([...event.components, ...Array.from(impacted, id => coding[id]!)])
       return names.size ? [{ ...event, components: [...names] }] : []
     })
-    const explicitChange = now.data?.components.some(c => c.status !== 'unknown')
-    const impaired = now.data?.components.some(c => c.status !== 'unknown' && c.status !== 'operational')
-    const currentStatus = explicitChange && (page.source.freshness !== 'fresh' || (impaired && now.source.freshness === 'fresh')) ? now : page
+    const currentStatus = mergeCurrentComponents(page, now)
     const result = report(p, currentStatus, asFeed({ source: now.source, data: now.data?.active ?? null }),
       asFeed({ source: recent.source, data: { items, complete: !!recent.data && history.source.freshness === 'fresh' } }))
     result.availability = { source: history.source, data: history.data?.history ?? null }

@@ -2,7 +2,7 @@
 import type { Provider } from '~/types/catalog'
 import type { ProviderReport } from '~/types/status'
 import { providerPath } from '~/lib/catalog'
-const { statusCopy: t } = useSiteCopy()
+const { freshnessLabel, statusCopy: t } = useSiteCopy()
 const { formatNumber } = useSiteFormat()
 defineProps<{ provider: Provider; report?: ProviderReport }>()
 </script>
@@ -30,11 +30,16 @@ defineProps<{ provider: Provider; report?: ProviderReport }>()
       <StatusIndicator :state="report?.official.status" :freshness="report?.official.source.freshness" />
       <p v-if="report?.official.status === 'unknown' && report.official.source.freshness === 'fresh'" class="status-meta">{{ t.officialUnknown }}</p>
       <ul v-if="report?.official.components.length" class="status-components" :aria-label="t.services">
-        <li v-for="c in report.official.components" :key="c.id"><span>{{ c.name }}</span><StatusIndicator :state="c.status" /></li>
+        <li v-for="c in report.official.components" :key="c.id"><span>{{ c.name }}</span><StatusIndicator :state="c.status" :freshness="(c.statusSource ?? report.official.source).freshness" /></li>
       </ul>
       <div v-if="report?.active.items.length" class="status-meta">
         <h5>{{ t.providerIncidents }}</h5>
-        <ul><li v-for="i in report.active.items" :key="i.id"><a v-if="i.url" class="ct-link" :href="i.url" rel="external noopener">{{ i.title }} ↗</a><span v-else>{{ i.title }}</span></li></ul>
+        <ul>
+          <li v-for="i in report.active.items" :key="i.id">
+            <a v-if="i.url" class="ct-link" :href="i.url" rel="external noopener">{{ i.title }} ↗</a><span v-else>{{ i.title }}</span>
+            <span v-if="(i.statusSource ?? report.active.source).freshness === 'stale'" class="stale-label">{{ freshnessLabel.stale }}</span>
+          </li>
+        </ul>
       </div>
       <SourceTime :label="t.lastFetched" :value="report?.official.source.lastSuccessfulFetchAt" />
       <SourceTime v-if="report?.official.source.observedAt" :label="t.updated" :value="report.official.source.observedAt" />

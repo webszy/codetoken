@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import http from 'node:http'
 import https from 'node:https'
 import { parseDocument, DomUtils as dom } from 'htmlparser2'
+import { assertAlternateLinks } from './lib/assert-alternate-links.mjs'
 import { capabilityText } from '../app/copy/catalog.en.ts'
 import zhEditorial from '../app/copy/zh.json' with { type: 'json' }
 import enMessages from '../i18n/locales/en.json' with { type: 'json' }
@@ -100,9 +101,7 @@ if (task === 'all' || task === 'seo') {
     assert.equal(unique(elements(doc, 'html'), path).attribs.lang, languageTag[loc])
     assert.equal(unique(elements(h,'link',{rel:'canonical'}),path).attribs.href, canonical)
     const languages = allowed(path) ? getAvailableLocales(path,true) : []
-    const alts = elements(h,'link',{rel:'alternate'}).map(x => [x.attribs.hreflang,x.attribs.href]).sort()
-    const pairs = languages.map(l => [languageTag[l], getLocalizedPageUrl(path,l)])
-    if (languages.includes('en')) pairs.push(['x-default',getLocalizedPageUrl(path,'en')]); assert.deepEqual(alts,pairs.sort(),path)
+    assertAlternateLinks(doc, path)
     assert.equal(meta('robots'),production && allowed(path) ? 'index, follow':'noindex, nofollow',path)
     for (const [name,v] of Object.entries({title,description,url:canonical,site_name:site.name,locale:ogLocale[loc]})) assert.equal(meta(`og:${name}`,'property'),v,path)
     assert.equal(meta('og:type','property'),'website'); assert.match(meta('twitter:card'),/^summary/)

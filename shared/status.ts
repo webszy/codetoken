@@ -46,6 +46,17 @@ const severity: ServiceStatus[] = ['major-outage', 'partial-outage', 'degraded',
 export function componentState(components: Pick<ComponentStatus, 'status'>[]): ServiceStatus {
   return severity.find(state => components.some(c => c.status === state)) ?? 'unknown'
 }
+const freshnessOrder: Record<Freshness, number> = { fresh: 0, stale: 1, unavailable: 2 }
+export function compareSourceFreshness(a: StatusSource, b: StatusSource) {
+  return freshnessOrder[a.freshness] - freshnessOrder[b.freshness]
+    || (b.lastSuccessfulFetchAt ?? '').localeCompare(a.lastSuccessfulFetchAt ?? '')
+}
+export function summarizeComponents(components: ComponentStatus[], source: StatusSource): ProviderReport['official'] {
+  const status = componentState(components)
+  const readings = components.filter(c => c.status === status).map(c => c.statusSource ?? source).sort(compareSourceFreshness)
+  // All components must be operational. A single observation can establish an outage.
+  return { status, components, source: (status === 'operational' ? readings.at(-1) : readings[0]) ?? source }
+}
 export function uniqueIncidents(items: StatusIncident[]) {
   const rows = new Map<string, StatusIncident>()
   for (const item of items) {
@@ -61,24 +72,28 @@ export function ageSummary(summary: StatusSummary, now: number, failed: boolean)
   const age = (s: StatusSource): StatusSource => ({ ...s, freshness: freshnessAt(s, now, failed) })
   function feed(f: IncidentFeed): IncidentFeed {
     const source = age(f.source)
-    return { source, complete: f.complete && source.freshness === 'fresh', items: source.freshness === 'unavailable' ? [] : f.items }
+    const items = f.items.flatMap(item => {
+      const statusSource = item.statusSource ? age(item.statusSource) : source
+      return statusSource.freshness === 'unavailable' ? [] : [{ ...item, statusSource }]
+    })
+    return { source, complete: f.complete && source.freshness === 'fresh', items }
   }
   const source = age(summary.gateway.source)
   const providers = summary.providers.map((row) => {
     const access = age(row.access.source)
     const accessReading = access.freshness === 'unavailable' ? missingAccess() : row.access
     const official = age(row.official.source)
+    const components = row.official.components.map(component => {
+      const statusSource = component.statusSource ? age(component.statusSource) : official
+      return { ...component, statusSource, status: statusSource.freshness === 'unavailable' ? 'unknown' as const : component.status }
+    })
     const historySource = row.availability && age(row.availability.source)
     return {
       ...row,
       access: {
         ...accessReading, ...(accessReading.requestCount === 0 && { status: 'unknown' as const, successRatePercent: null, averageTTFTMs: null, averageLatencyMs: null }), source: access,
       },
-      official: {
-        source: official,
-        status: official.freshness === 'unavailable' ? 'unknown' as const : row.official.status,
-        components: official.freshness === 'unavailable' ? row.official.components.map(c => ({ ...c, status: 'unknown' as const })) : row.official.components,
-      },
+      official: summarizeComponents(components, official),
       active: feed(row.active), history: feed(row.history),
       availability: historySource && { source: historySource, data: historySource.freshness === 'unavailable' ? null : row.availability!.data },
     }

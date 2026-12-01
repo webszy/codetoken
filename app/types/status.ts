@@ -22,7 +22,13 @@ export interface GatewayMetric {
   value: number | null
   rounded: boolean
 }
-export interface ComponentStatus { id: string; name: string; status: ServiceStatus }
+export interface ComponentStatus {
+  id: string
+  name: string
+  status: ServiceStatus
+  /** A component inherits official.source unless its verdict came from a separate reading. */
+  statusSource?: StatusSource
+}
 export interface ProviderAccess {
   status: ServiceStatus
   successRatePercent: number | null
@@ -38,6 +44,8 @@ export type IncidentState = typeof incidentStates[number]
 export interface StatusIncident {
   id: string
   source: 'gateway' | 'provider-access' | 'provider-official'
+  /** A merged incident can have a different last successful fetch from its containing feed. */
+  statusSource?: StatusSource
   providerId: ProviderId | null
   title: string
   components: string[]

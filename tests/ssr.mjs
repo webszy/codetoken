@@ -2,6 +2,8 @@ import { getPublishedRoutes } from '../app/lib/publication.ts'
 import { locales, pathLocale } from '../shared/locales.ts'
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { parseDocument } from 'htmlparser2'
+import { assertAlternateLinks } from '../scripts/lib/assert-alternate-links.mjs'
 import { getModels, modelPath } from '../app/lib/catalog.ts'
 import { site } from '../app/data/site.ts'
 import { providers } from '../app/data/providers.ts'
@@ -37,7 +39,7 @@ test('every public HTTP document serves unique SSR content, canonical and schema
     assert.match(html, /name="robots" content="noindex, nofollow"/)
     assert.doesNotMatch(html, /sample-(gpt|claude|codex|deepseek)/)
     assert.ok(main.includes(pathLocale(path) === 'zh' ? 'aria-label="面包屑导航"' : 'aria-label="Breadcrumb"'), path)
-    assert.ok(html.includes('hreflang="x-default"'), path)
+    assertAlternateLinks(parseDocument(html), path)
     const graph = JSON.parse(html.match(/<script type="application\/ld\+json"[^>]*>([^<]+)<\/script>/)[1])[
       '@graph'
     ]

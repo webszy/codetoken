@@ -19,9 +19,11 @@ function publicUrl(v: unknown) {
 const source = (v: unknown) => object(v) && oneOf(v.type, ['provider-official', 'gateway-telemetry']) &&
   publicUrl(v.url) && oneOf(v.freshness, ['fresh', 'stale', 'unavailable']) &&
   dateOrNull(v.fetchedAt) && dateOrNull(v.observedAt) && dateOrNull(v.lastSuccessfulFetchAt)
-const component = (v: unknown) => object(v) && str(v.id) && str(v.name) && oneOf(v.status, serviceStates)
+const component = (v: unknown) => object(v) && str(v.id) && str(v.name) && oneOf(v.status, serviceStates) &&
+  (v.statusSource === undefined || source(v.statusSource))
 const incident = (v: unknown) => object(v) && str(v.id) && str(v.title) && arrayOf(v.components, str) &&
   oneOf(v.source, ['gateway', 'provider-access', 'provider-official']) && (v.providerId === null || providers.some(p => p.id === v.providerId)) &&
+  (v.statusSource === undefined || source(v.statusSource)) &&
   oneOf(v.status, incidentStates) && oneOf(v.impact, ['unknown', 'minor', 'major', 'critical', 'maintenance']) &&
   dateOrNull(v.startedAt) && dateOrNull(v.updatedAt) && dateOrNull(v.resolvedAt) && publicUrl(v.url)
 const feed = (v: unknown) => object(v) && source(v.source) && typeof v.complete === 'boolean' && arrayOf(v.items, incident)
@@ -62,4 +64,9 @@ export function historyDays(range: AvailabilityHistory, component: AvailabilityH
     result.push({ date: new Date(start).toISOString(), status: records.length ? componentState(records) : null })
   }
   return result
+}
+
+export function selectedHistoryDay(days: ReturnType<typeof historyDays>, date?: string) {
+  // UTC ISO dates sort chronologically. Clamp a selection outside a refreshed window.
+  return days.find(day => day.date >= (date ?? '')) ?? days.at(-1)
 }

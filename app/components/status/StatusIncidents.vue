@@ -25,9 +25,6 @@ const emptyText = computed(() => {
 function sourceName(i: StatusIncident) {
   return [providers.find(p => p.id === i.providerId)?.name, incidentSourceLabel[i.source]].filter(Boolean).join(' · ')
 }
-function isStale(item: StatusIncident) {
-  return feeds.value.some(f => f.source.freshness === 'stale' && f.items.includes(item))
-}
 </script>
 <template>
   <section class="catalog-section">
@@ -38,10 +35,13 @@ function isStale(item: StatusIncident) {
     <p v-if="!items.length" class="catalog-empty">{{ emptyText }}</p>
     <ul v-else class="incident-list">
       <li v-for="i in items.slice(0, history ? limit : undefined)" :key="`${i.source}/${i.providerId}/${i.id}`">
-        <div class="status-caption"><span>{{ sourceName(i) }}</span><span>{{ incidentLabel[i.status] }}</span><span v-if="isStale(i)" class="stale-label">{{ freshnessLabel.stale }}</span></div>
+        <div class="status-caption"><span>{{ sourceName(i) }}</span><span>{{ incidentLabel[i.status] }}</span><span v-if="i.statusSource?.freshness === 'stale'" class="stale-label">{{ freshnessLabel.stale }}</span></div>
         <h3><a v-if="i.url" :href="i.url" class="ct-link" rel="external noopener">{{ i.title }} ↗</a><span v-else>{{ i.title }}</span></h3>
         <p v-if="i.components.length" class="status-meta">{{ i.components.join(' · ') }}</p>
-        <div class="status-caption"><SourceTime :label="t.started" :value="i.startedAt" /><SourceTime :label="t.incidentUpdated" :value="i.updatedAt" /></div>
+        <div class="status-caption">
+          <SourceTime :label="t.started" :value="i.startedAt" /><SourceTime :label="t.incidentUpdated" :value="i.updatedAt" />
+          <SourceTime v-if="i.statusSource?.freshness === 'stale'" :label="t.lastFetched" :value="i.statusSource.lastSuccessfulFetchAt" />
+        </div>
       </li>
     </ul>
     <button v-if="history && items.length > limit" type="button" class="status-button" @click="limit += 10">{{ t.more }}</button>

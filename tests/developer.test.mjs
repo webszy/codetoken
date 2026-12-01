@@ -1,6 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { fileURLToPath } from 'node:url'
+import { effectScope, nextTick, shallowRef } from 'vue'
+import { useCalculatorAmounts } from '../app/composables/useCalculatorAmounts.ts'
 import { compileGuide, loadGuideLibrary } from '../build/guide-content.ts'
 import { docs } from '../app/data/docs.ts'
 import { integrations } from '../app/data/integrations.ts'
@@ -34,6 +36,36 @@ const quote = (extra = {}) => ({
   official: { input: 2, output: 8, cachedInput: 0.5 },
   multiplier: 0.5,
   ...extra,
+})
+
+test('switching pricing tiers keeps the workload and clears only unsupported cache fields', async t => {
+  const rowFor = (slug, tier) => catalog.find(row => row.model.slug === slug && row.quote.scopeKey === tier)
+  const standard = rowFor('gpt-5-5', 'standard-gpt')
+  const long = rowFor('gpt-5-5', 'long-gpt')
+  const rates = shallowRef(standard.rates)
+  const selection = calculatorSelection({ model: 'gpt-5-5', unit: 'M', input: '0', output: '0', cachedInput: '1', cacheWrite: '3' })
+  const scope = effectScope()
+  t.after(() => scope.stop())
+  const { amounts, fields } = scope.run(() => useCalculatorAmounts(selection.amounts, () => rates.value))
+  const cost = () => estimateUsage(rates.value, Object.fromEntries(fields.value.map(kind =>
+    [kind, readTokenCount(amounts[kind], selection.unit)],
+  ))).official.total
+
+  assert.equal(amounts.cacheWrite, '0')
+  assert.equal(cost(), 0.5)
+  rates.value = long.rates
+  await nextTick()
+  assert.equal(amounts.cachedInput, '1')
+  assert.equal(cost(), 1)
+  rates.value = rowFor('claude-opus-4-8', 'standard-claude').rates
+  await nextTick()
+  amounts.cacheWrite = '2'
+  amounts.cacheWrite1h = '3'
+  rates.value = standard.rates
+  await nextTick()
+  assert.equal(amounts.cacheWrite, '0')
+  assert.equal(amounts.cacheWrite1h, '0')
+  assert.equal(cost(), 0.5)
 })
 
 test('only verified complete clients get setup pages, with explicit model and provider associations', () => {

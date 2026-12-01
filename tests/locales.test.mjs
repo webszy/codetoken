@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { parseDocument } from 'htmlparser2'
+import { assertAlternateLinks } from '../scripts/lib/assert-alternate-links.mjs'
 import { allowIndexing, localizedPath, pathLocale } from '../shared/locales.ts'
 import { publications, getAvailableLocales, getPublishedRoutes, getIndexableRoutes } from '../app/lib/publication.ts'
 import { pageMetadata } from '../app/lib/seo.ts'
@@ -18,6 +20,27 @@ test('a draft translation disappears from switch targets, canonical alternates a
     assert.deepEqual(pageMetadata({title:'A',description:'B'},page.path).alternates.map(a=>a.hreflang),['en','x-default'])
     assert.deepEqual(pageMetadata({title:'A',description:'B'},page.path,'zh',true).alternates,[])
   } finally { delete page.locales }
+})
+test('SSR alternate links follow the indexability of both the requested language and the English page', t => {
+  const page = publications.find(p => p.path === '/docs/authentication')
+  const original = page.locales
+  t.after(() => { page.locales = original })
+  const head = links => parseDocument(`<html><head>${links.map(({ hreflang, href }) =>
+    `<link rel="alternate" hreflang="${hreflang}" href="${href}">`,
+  ).join('')}</head><body><a hreflang="en">English</a></body></html>`)
+  const text = { title: 'Authentication', description: 'API keys' }
+  for (const rules of [{}, { zh: 'noindex' }, { en: 'noindex' }]) {
+    page.locales = rules
+    for (const locale of ['en', 'zh']) {
+      const path = localizedPath(page.path, locale)
+      const { alternates } = pageMetadata(text, path, locale)
+      assertAlternateLinks(head(alternates), path)
+    }
+  }
+  page.locales = { zh: 'noindex' }
+  const leaked = pageMetadata(text, page.path).alternates
+  assert.throws(() => assertAlternateLinks(head(leaked), localizedPath(page.path, 'zh')), /Alternate links/)
+  assert.throws(() => assertAlternateLinks(head([]), page.path), /Alternate links/)
 })
 test('indexing needs explicit opt-in and the marketing host; URLs and locale are normalized', () => {
   for(const value of [false,'false','1',undefined])assert.equal(allowIndexing(value,'codetoken.cloud'),false)

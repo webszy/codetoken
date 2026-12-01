@@ -1,6 +1,6 @@
 import type { Provider } from '../../../../app/types/catalog.ts'
 import type { ComponentStatus, IncidentFeed, ProviderReport, ServiceStatus, StatusIncident } from '../../../../app/types/status.ts'
-import { blankProvider, componentState, uniqueIncidents } from '../../../../shared/status.ts'
+import { blankProvider, summarizeComponents, uniqueIncidents } from '../../../../shared/status.ts'
 import { iso, list, text, type GetText, type Snapshot } from '../source.ts'
 
 export interface Dependencies { get: GetText; clock: () => number }
@@ -63,7 +63,7 @@ export function asFeed(snapshot: Snapshot<Events>): IncidentFeed {
 export function report(provider: Provider, snapshot: Snapshot<{ components: ComponentStatus[] }>, active: IncidentFeed, history: IncidentFeed): ProviderReport {
   const components = snapshot.data?.components ?? []
   return {
-    ...blankProvider(provider), official: { components, status: componentState(components), source: snapshot.source },
+    ...blankProvider(provider), official: summarizeComponents(components, snapshot.source),
     active, history,
   }
 }

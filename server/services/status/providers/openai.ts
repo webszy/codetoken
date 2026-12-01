@@ -1,8 +1,8 @@
 import { SaxesParser } from 'saxes'
 import type { Provider } from '../../../../app/types/catalog.ts'
 import type { StatusIncident } from '../../../../app/types/status.ts'
-import { uniqueIncidents } from '../../../../shared/status.ts'
-import { cachedSource, iso, list, record, text } from '../source.ts'
+import { compareSourceFreshness, uniqueIncidents } from '../../../../shared/status.ts'
+import { cachedSource, iso, list, record, text, type Snapshot } from '../source.ts'
 import { asFeed, componentList, idOf, impact, incidentState, officialUrl, report, statuspageIncident, type Dependencies, type Events, type ProviderStatusAdapter } from './common.ts'
 
 const components = { '01JMXBRMFE6N2NNT7DG6XZQ6PW': 'Chat Completions', '01JP8CD9JR3HR6Y7G4Q75N4DVW': 'Responses' }
@@ -56,6 +56,20 @@ export function openaiAtom(body: string, p: Provider) {
   }
   return { items: uniqueIncidents(items), historyComplete }
 }
+function activeIncidents(summary: Snapshot<Events>, atom: Snapshot<StatusIncident[]>) {
+  if (summary.data?.complete && summary.source.freshness === 'fresh') return asFeed(summary)
+
+  // Deduplicate before excluding resolved events. For equal event timestamps the freshest read wins.
+  const snapshots = [
+    { source: summary.source, items: summary.data?.items ?? [] },
+    { source: atom.source, items: atom.data ?? [] },
+  ].sort((a, b) => compareSourceFreshness(a.source, b.source))
+  const items = uniqueIncidents(snapshots.flatMap(({ source, items }) =>
+    items.map(item => ({ ...item, statusSource: source })),
+  )).filter(item => item.status !== 'resolved')
+  const source = snapshots.find(snapshot => items.some(item => item.statusSource === snapshot.source))?.source ?? atom.source
+  return asFeed({ source, data: { items, complete: false } })
+}
 export function openaiAdapter(p: Provider, { get, clock }: Dependencies): ProviderStatusAdapter {
   const url = (path: string) => new URL(path, p.officialStatusUrl).href
   const current = cachedSource('provider-official', url('api/v2/summary.json'), async () => {
@@ -80,16 +94,7 @@ export function openaiAdapter(p: Provider, { get, clock }: Dependencies): Provid
   return { async fetchStatus() {
     const [now, feed, details] = await Promise.all([current(), atom(), timestamps()])
     const incidents = (feed.data?.items ?? []).map(item => ({ ...item, ...details.data?.get(item.id) }))
-    const summaryEvents = now.data?.active
-    // An explicitly complete summary is authoritative. A rolling feed can only
-    // confirm the individual events it contains.
-    const useSummary = !!summaryEvents && now.source.freshness === 'fresh' && (summaryEvents.complete || summaryEvents.items.length > 0)
-    const active = useSummary && summaryEvents.complete
-      ? asFeed({ source: now.source, data: summaryEvents })
-      : asFeed({
-          source: useSummary ? now.source : feed.source,
-          data: { items: uniqueIncidents([...(summaryEvents?.items ?? []), ...incidents]).filter(i => i.status !== 'resolved'), complete: false },
-        })
+    const active = activeIncidents({ source: now.source, data: now.data?.active ?? null }, { source: feed.source, data: incidents })
     const history = asFeed({ source: feed.source, data: { items: incidents.filter(i => i.status === 'resolved'), complete: feed.data?.historyComplete ?? false } })
     return report(p, now, active, history)
   } }

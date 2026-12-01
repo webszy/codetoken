@@ -8,7 +8,6 @@ import {
   type TokenUnit,
 } from '~/lib/calculator'
 import {
-  cacheKinds,
   estimateBudget,
   estimateUsage,
   publishedMixBudget,
@@ -18,7 +17,7 @@ import {
 } from '~/lib/pricing'
 import { basePath, pathLocale } from '../../../shared/locales'
 import type { ProviderId } from '~/types/catalog'
-import type { TokenKind, Usage } from '~/types/pricing'
+import type { Usage } from '~/types/pricing'
 const { calc, labels, scopeCopy, tokenLabels } = useSiteCopy()
 const { formatNumber, formatUsd } = useSiteFormat()
 
@@ -53,7 +52,7 @@ const mode = ref<CalculatorMode>(
   !previous && props.preferExample && entry.value?.quote?.publishedMix ? 'published' : initial.mode,
 )
 const unit = ref<TokenUnit>(initial.unit)
-const amounts = reactive({ ...initial.amounts })
+const { amounts, fields } = useCalculatorAmounts(initial.amounts, () => entry.value?.rates)
 const volume = ref(initial.volume)
 const budget = ref(initial.budget)
 const share = ref(initial.share)
@@ -63,13 +62,6 @@ const exampleBudget = computed(
   () => mode.value === 'budget' && budgetBasis.value === 'published' && !!mix.value,
 )
 const inputShare = computed(() => readAmount(share.value))
-const fields = computed<TokenKind[]>(() => [
-  'input',
-  'output',
-  ...cacheKinds.filter(
-    (k) => entry.value?.rates.official[k] !== undefined || entry.value?.rates.effective[k] !== undefined,
-  ),
-])
 const canCalculate = computed(
   () =>
     !!entry.value?.rates.linear &&
@@ -92,7 +84,6 @@ watch(
 )
 watch(rowId, () => {
   budgetBasis.value = 'uncached'
-  for (const kind of cacheKinds) amounts[kind] = '0'
   if (mode.value === 'published' && !mix.value) mode.value = 'usage'
 }, { flush: 'sync' })
 watch(

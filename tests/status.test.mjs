@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { providers } from '../app/data/providers.ts'
-import { historyDays, isStatusSummary, statusTime } from '../app/lib/status.ts'
+import { historyDays, isStatusSummary, selectedHistoryDay, statusTime } from '../app/lib/status.ts'
 import { ageSummary, componentState, statusPolicy, uniqueIncidents } from '../shared/status.ts'
 import { createStatusService } from '../server/services/status/aggregate.ts'
 import { gatewayFeedUrl, parseGateway } from '../server/services/status/gateway.ts'
@@ -42,7 +42,7 @@ const testUpstreams = new Map([
   } }],
   [`https://status.deepseek.com/api/status-page/${deepPage}/change/list`, { data: { items: [{ change_id: 123, page_id: deepPage, title: 'Scoped change', type: 'incident', status: 'resolved', start_at_seconds: baseTime / 1000 - 900, close_at_seconds: baseTime / 1000 - 600, updates: [] }] } }],
 ])
-function setup() {
+function setup(upstreams = testUpstreams) {
   let now = baseTime
   const calls = new Map()
   const broken = new Set()
@@ -50,8 +50,8 @@ function setup() {
     const key = url.split('?')[0]
     calls.set(key, (calls.get(key) ?? 0) + 1)
     if (broken.has(key)) throw new Error('Simulated source timeout')
-    assert.ok(testUpstreams.has(key), key)
-    const raw = testUpstreams.get(key)
+    assert.ok(upstreams.has(key), key)
+    const raw = upstreams.get(key)
     return typeof raw === 'string' ? raw : JSON.stringify(raw)
   }
   return { run: createStatusService({ get, clock: () => now }), calls, broken, advance: ms => { now += ms } }
@@ -142,6 +142,24 @@ test('F · only reported impact intervals fill history days and only the officia
   assert.equal(b.availabilityPercent, null)
   assert.ok(historyDays(history, b).every(d => d.status === null))
 })
+test('a history selection follows its UTC date when a midnight refresh shortens the window', async () => {
+  const service = setup()
+  const days = async () => {
+    const range = (await service.run()).providers[2].availability.data
+    return historyDays(range, range.components[0])
+  }
+  service.advance(12 * 3_600_000 - statusPolicy.official.ttlMs)
+  const before = await days()
+  service.advance(statusPolicy.official.ttlMs)
+  const midnight = await days()
+  assert.equal(before.length, 30)
+  assert.equal(midnight.length, 29)
+  assert.equal(selectedHistoryDay(midnight, before[29].date), midnight[28])
+  assert.equal(selectedHistoryDay(midnight, before[8].date), midnight[7])
+  assert.equal(selectedHistoryDay(midnight, before[0].date), midnight[0])
+  assert.equal(selectedHistoryDay(midnight), midnight[0])
+  assert.equal(selectedHistoryDay([], before[29].date), undefined)
+})
 test('adapters map only registered components, use safe incident URLs and deduplicate updates', async () => {
   const r = await setup().run()
   const [o, a, d] = r.providers
@@ -186,10 +204,88 @@ test('DeepSeek active JSON can explicitly override a page badge and scopes maint
     return typeof data === 'string' ? data : JSON.stringify(data)
   } }).fetchStatus()
   assert.equal(report.official.status, 'maintenance')
+  assert.equal(report.official.components.find(c => c.id === flash).status, 'operational')
   assert.deepEqual(report.active.items[0].components, ['DeepSeek V4 Pro API'])
   assert.equal(report.active.items[0].url, 'https://status.deepseek.com/incidents/456')
   assert.equal(report.active.items[0].status, 'in-progress')
   assert.equal(report.access.status, 'unknown')
+})
+test('DeepSeek merges independent component readings and expires only the source that reported an outage', async () => {
+  const pageUrl = 'https://status.deepseek.com/'
+  const activeUrl = `${pageUrl}api/status-page/${deepPage}/summary/active`
+  const upstreams = new Map(testUpstreams)
+  upstreams.set(pageUrl, badge('DeepSeek V4 Pro', 'lucide-check', 'green') + badge('DeepSeek V4.1 Flash', 'lucide-x', 'red'))
+  const change = { change_id: 987, type: 'incident', title: 'Pro is degraded', status: 'investigating', affected_components: [{ component_id: pro, status: 'degraded' }] }
+  upstreams.set(activeUrl, { data: { ...upstreams.get(activeUrl).data, active_changes: [change] } })
+  const service = setup(upstreams)
+  const first = (await service.run()).providers[2].official
+  assert.deepEqual(first.components.map(c => [c.id, c.status, c.statusSource.url]), [
+    [pro, 'degraded', activeUrl], [flash, 'major-outage', pageUrl],
+  ])
+  assert.equal(first.status, 'major-outage')
+  assert.equal(first.source.url, pageUrl)
+
+  service.broken.add(pageUrl)
+  service.advance(statusPolicy.official.ttlMs)
+  const mixed = await service.run()
+  assert.ok(isStatusSummary(mixed))
+  const official = mixed.providers[2].official
+  assert.deepEqual(official.components.map(c => c.statusSource.freshness), ['fresh', 'stale'])
+  assert.equal(official.source.lastSuccessfulFetchAt, when)
+  const expired = ageSummary(mixed, baseTime + statusPolicy.official.maxAgeMs, false).providers[2].official
+  assert.deepEqual(expired.components.map(c => c.status), ['degraded', 'unknown'])
+  assert.equal(expired.status, 'degraded')
+  assert.equal(expired.source.url, activeUrl)
+
+  service.broken.delete(pageUrl)
+  service.broken.add(activeUrl)
+  upstreams.set(pageUrl, deepHtml)
+  service.advance(statusPolicy.official.ttlMs)
+  const recovered = (await service.run()).providers[2].official
+  assert.equal(recovered.status, 'operational')
+  assert.ok(recovered.components.every(c => c.statusSource.url === pageUrl && c.statusSource.freshness === 'fresh'))
+})
+test('OpenAI retains each active incident’s source and last success across independent refreshes', async () => {
+  const summaryUrl = 'https://status.openai.com/api/v2/summary.json'
+  const atomUrl = 'https://status.openai.com/feed.atom'
+  const upstreams = new Map(testUpstreams)
+  const summary = upstreams.get(summaryUrl)
+  upstreams.set(summaryUrl, { ...summary, incidents: [incident('cached', chat, 'identified'), incident('closing', responses, 'investigating')] })
+  upstreams.set(atomUrl, atom(''))
+  const service = setup(upstreams)
+  assert.equal((await service.run()).providers[0].active.complete, true)
+
+  service.broken.add(summaryUrl)
+  service.advance(statusPolicy.official.ttlMs)
+  const cached = (await service.run()).providers[0].active
+  assert.equal(cached.complete, false)
+  assert.equal(cached.source.url, summaryUrl)
+  assert.equal(cached.items.length, 2)
+  for (const item of cached.items) {
+    assert.equal(item.statusSource.freshness, 'stale')
+    assert.equal(item.statusSource.lastSuccessfulFetchAt, when)
+  }
+
+  upstreams.set(atomUrl, atom(xmlEntry('live', 'New incident', 'Responses', 'Investigating') + xmlEntry('closing', 'Resolved incident', 'Responses')))
+  service.advance(statusPolicy.official.ttlMs)
+  const mixed = await service.run()
+  assert.ok(isStatusSummary(mixed))
+  const items = mixed.providers[0].active.items
+  assert.deepEqual(items.map(i => i.id).sort(), ['cached', 'live'])
+  const live = items.find(i => i.id === 'live').statusSource
+  assert.equal(live.url, atomUrl)
+  assert.equal(live.freshness, 'fresh')
+  assert.equal(live.lastSuccessfulFetchAt, mixed.generatedAt)
+  assert.equal(items.find(i => i.id === 'cached').statusSource.lastSuccessfulFetchAt, when)
+  const aged = ageSummary(mixed, baseTime + statusPolicy.official.maxAgeMs, false)
+  assert.deepEqual(aged.providers[0].active.items.map(i => i.id), ['live'])
+
+  upstreams.set(summaryUrl, { ...summary, incidents: [] })
+  service.broken.clear()
+  service.advance(statusPolicy.official.ttlMs)
+  const recovered = (await service.run()).providers[0].active
+  assert.equal(recovered.complete, true)
+  assert.deepEqual(recovered.items, [])
 })
 test('overlapping homepage, SSR and manual reads coalesce and each source uses its own TTL', async () => {
   const s = setup()
@@ -240,6 +336,13 @@ test('invalid normalized input, unsafe links and partial upstream responses degr
   const bad = structuredClone(r)
   bad.providers[0].active.items[0].url = 'javascript:alert(1)'
   assert.equal(isStatusSummary(bad), false)
+  const invalidSource = { ...r.providers[0].official.source, url: 'https://untrusted.example/' }
+  const badReading = structuredClone(r)
+  badReading.providers[0].active.items[0].statusSource = invalidSource
+  assert.equal(isStatusSummary(badReading), false)
+  delete badReading.providers[0].active.items[0].statusSource
+  badReading.providers[2].official.components[0].statusSource = invalidSource
+  assert.equal(isStatusSummary(badReading), false)
   assert.equal(isStatusSummary({ ...r, providers: [r.providers[1]] }), false)
   assert.equal(isStatusSummary({ ...r, generatedAt: 'tomorrow' }), false)
   assert.notEqual(statusTime(when, 'en'), statusTime(when, 'zh-CN'))
