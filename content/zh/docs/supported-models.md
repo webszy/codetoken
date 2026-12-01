@@ -1,0 +1,19 @@
+<!-- source-sha256: 461b3954744e19c137840d1393d818aca85ec0efb6563b4d9f4221b25509d191 -->
+
+## 查找密钥有权调用的模型 {#find-a-model-for-your-key}
+
+[模型目录](/models)列出 CodeToken 指南提到的版本。请在 API 平台核对当前密钥和计费分组可用的模型。某个服务商已收录，并不足以确定每种客户端都能使用其整个模型系列。
+
+## 选择请求使用的模型 ID {#choose-a-request-identifier}
+
+模型详情中如有已核验的 **API 模型 ID**，请按该值填写。例如 [GPT-5.5 详情](/models/gpt-5-5)的网页路径与请求 ID 分别维护。Codex 指南给出的 ID 为：
+
+```text
+{{model:openai-gpt-5-5}}
+```
+
+在导入的 Codex 配置中，选择[已核验的 Codex 模型](/integrations/codex#compatible-models)。在 Cherry Studio 中，选择“获取模型”操作为当前密钥返回的条目。
+
+## 缺少模型 ID 时怎么办 {#when-an-id-is-missing}
+
+指南列出了 Claude 版本，但未给出确切的网关请求 ID。配置前请核对平台中当前渠道的模型选择器。[服务商目录](/providers)汇总了接入情况。客户端返回空列表时，可参阅[配置排错](/docs/troubleshooting)。

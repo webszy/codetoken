@@ -1,36 +1,13 @@
+import { providers } from './providers'
 import { site } from './site'
 
-export interface NavLink {
-  label: string
-  href: string
-}
-
-export interface PageLink {
-  title: string
-  description: string
-  href: string
-  art: string
-}
-
-export const primaryNav: NavLink[] = [
-  { label: 'Home', href: '/' },
-  { label: 'Blog', href: '/blog' },
-  { label: 'Contact us', href: '#contact' },
+interface NavItem { href: string; key?: string; name?: string }
+const entry = (key: string, href: string): NavItem => ({ key, href })
+export const modelsNav = [entry('nav.allModels', '/models'), entry('nav.allProviders', '/providers'), ...providers.map(p => ({ name: p.name, href: `/providers/${p.slug}` }) as NavItem)]
+export const primaryNav = ['pricing', 'models', 'integrations', 'calculator', 'status', 'docs'].map(id => entry(`nav.${id}`, `/${id}`))
+export const footerNav = [
+  { key: 'nav.product', links: [entry('nav.pricing', '/pricing'), entry('nav.aiModels', '/models'), entry('nav.aiProviders', '/providers')] },
+  { key: 'nav.aiProviders', links: providers.map(p => ({ name: `${p.id === 'anthropic' ? 'Claude' : p.name} API`, href: `/providers/${p.slug}` }) as NavItem) },
+  { key: 'nav.developers', links: [entry('docs.documentation', '/docs'), entry('nav.apiPlatform', site.platformUrl), entry('guides.quickStart', '/docs/getting-started'), entry('nav.integrations', '/integrations')] },
+  { key: 'nav.resources', links: [entry('calculator.shortTitle', '/calculator'), entry('nav.systemStatus', '/status'), entry('common.faq', '/#faq')] },
 ]
-
-export const pagesMenu: PageLink[] = [
-  { title: 'About', description: 'The team giving operators their time back.', href: '/about', art: 'linear-gradient(172deg,#e8eefb_0%' },
-  { title: 'Features', description: 'Agent squads, playbooks and live decisions.', href: '/features', art: 'bg-[#040a1f]' },
-  { title: 'Pricing', description: 'Plans that grow with your agents.', href: '/#pricing', art: 'bg-ice blur-[56px]' },
-  { title: 'Integrations', description: 'Connect 100+ tools your team uses.', href: '/#ecosystem', art: 'linear-gradient(180deg,#020617_0%' },
-  { title: 'Blog', description: 'Guides, case studies and engineering notes.', href: '/blog', art: '' },
-  { title: 'Contact', description: 'Book a demo or get help from our team.', href: '#contact', art: 'bg-[#030716]' },
-  { title: '404', description: 'Our agent searched everywhere.', href: '/404', art: 'bg-[#03050d]' },
-]
-
-export const mobileNav: NavLink[] = [
-  { label: 'Home', href: '/' },
-  ...pagesMenu.map(page => ({ label: page.title, href: page.href })),
-]
-
-export const apiKeyHref = site.apiUrl

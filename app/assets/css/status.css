@@ -1,0 +1,122 @@
+.status-page { overflow-wrap: anywhere; }
+.status-page .catalog-hero { padding-bottom: clamp(26px, 3vw, 44px); }
+.status-hero, .status-provider, .status-history-card, .home-status, .compact-service {
+  padding: clamp(18px, 2.5vw, 36px);
+}
+.status-hero {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1.5rem;
+  margin-bottom: clamp(26px, 4vw, 52px);
+  background: radial-gradient(ellipse at top right, color-mix(in srgb, var(--electric) 22%, transparent), transparent 65%), var(--surface);
+  border-color: color-mix(in srgb, var(--sky) 24%, var(--line));
+}
+.status-hero-body, .refresh-panel, .service-block, .status-history-card, .history-series, .status-facts {
+  display: grid;
+  align-content: start;
+  gap: .65rem;
+  min-width: 0;
+}
+.status-hero-body h2 { font: 500 clamp(22px, 3vw, 36px)/1.15 var(--font-app-heading); }
+.status-hero-body .service-indicator svg { width: 1.2em; height: 1.2em; }
+.status-hero .ct-body { font-size: 1rem; }
+.refresh-panel { justify-items: start; gap: .35rem; }
+.status-button, .incident-filter select {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: fit-content;
+  gap: .55rem;
+  min-height: 40px;
+  padding: .4rem 1rem;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--line);
+  background: var(--surface-raised);
+  color: var(--ice);
+  cursor: pointer;
+  font: 500 .93rem var(--font-app-heading);
+}
+.status-button:disabled { opacity: .65; }
+.status-button:focus-visible, .history-bar button:focus-visible, .incident-filter select:focus-visible {
+  outline: 2px solid var(--sky); outline-offset: 2px;
+}
+.auto-refresh, .source-time, .status-meta, .status-caption, .metric-window, .history-tooltip {
+  color: var(--muted-foreground);
+  font-size: .83rem;
+  line-height: 1.5;
+}
+.source-time { display: inline-flex; gap: .3rem; flex-wrap: wrap; }
+.source-time time, .source-time > span { color: var(--foreground); }
+.status-caption { display: flex; align-items: center; gap: .4rem 1.1rem; flex-wrap: wrap; }
+.service-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: .45em;
+  font-weight: 500;
+  color: var(--foreground);
+}
+:is(.service-indicator,.history-bar button)[data-state='operational'] { --state-color: var(--success); }
+:is(.service-indicator,.history-bar button)[data-state='degraded'] { --state-color: var(--warning); }
+:is(.service-indicator,.history-bar button)[data-state='partial-outage'] { --state-color: color-mix(in srgb, var(--warning) 65%, var(--danger)); }
+:is(.service-indicator,.history-bar button)[data-state='major-outage'] { --state-color: var(--danger); }
+:is(.service-indicator,.history-bar button)[data-state='maintenance'] { --state-color: var(--sky); }
+:is(.service-indicator,.history-bar button)[data-state='unknown'] { --state-color: var(--muted-foreground); }
+.service-indicator svg { flex: none; width: 1.1em; height: 1.1em; color: var(--state-color); }
+.stale-label { color: var(--warning); font: 500 .75rem var(--font-app-mono); }
+.metric-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: .75rem;
+}
+.metric-group summary { width: fit-content; cursor: pointer; color: var(--sky); }
+.metric-group[open] summary { margin-bottom: 1rem; }
+.metric-cell { min-width: 0; padding: 1.2rem; border-radius: var(--radius-xl); display: grid; align-content: start; gap: .4rem; }
+.metric-cell dt { font-weight: 500; }
+.metric-cell dd:not(.metric-window) {
+  min-height: 2.4rem;
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: .4rem;
+  color: var(--sky); font: 500 clamp(22px, 2.3vw, 34px)/1.15 var(--font-app-heading);
+}
+.metric-cell small, .metric-empty { color: var(--muted-foreground); font: .82rem/1.4 var(--font-app-mono); }
+.metric-cell .ct-digits { max-width: 100%; font-variant-numeric: tabular-nums; }
+.status-provider { display: flex; flex-direction: column; gap: 1.25rem; scroll-margin-top: 105px; background: var(--surface); }
+.status-brand { display: flex; align-items: center; gap: .75rem; width: fit-content; }
+.status-brand h3, .status-subhead { color: var(--ice); font: 500 clamp(20px, 2vw, 26px)/1.25 var(--font-app-heading); }
+.status-brand:hover h3 { text-decoration: underline; text-underline-offset: .18em; }
+.status-provider header p { margin-top: .6rem; }
+.status-provider > a { margin-top: auto; width: fit-content; }
+.service-block { padding-top: 1rem; border-top: 1px solid var(--line); gap: .55rem; }
+.service-block h4, .compact-service dt { font-weight: 550; color: var(--ice); }
+.status-components { display: grid; gap: .45rem; }
+.status-components li, .status-facts > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem .8rem; font-size: .82rem; }
+.status-facts:empty { display: none; }
+.status-history-card { gap: 1rem; }
+.history-series { border-top: 1px solid var(--line); padding-top: 1rem; }
+.history-percent { color: var(--sky); font: 500 1.25rem var(--font-app-mono); }
+.history-bar { display: flex; gap: 2px; }
+.history-bar button {
+  flex: 1; min-width: 0; height: 24px; border-radius: var(--radius-sm);
+  background: var(--state-color); cursor: pointer;
+}
+.history-bar button[data-state='unknown'] { background: var(--line); }
+.history-bar button:hover { outline: 1px solid var(--foreground); }
+.history-tooltip { min-height: 1.5em; }
+.incident-filter { display: flex; flex-wrap: wrap; align-items: center; gap: .7rem; font-size: .9rem; }
+.incident-list { border-top: 1px solid var(--line); }
+.incident-list li { display: grid; gap: .45rem; padding-block: 1rem; border-bottom: 1px solid var(--line); }
+.incident-list h3 { font: 500 1.1rem/1.4 var(--font-app-heading); }
+.compact-service, .home-status dl { display: grid; gap: 1.2rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); }
+.compact-service dd { margin-top: .45rem; }
+.home-status { width: 100%; max-width: var(--container-narrow); margin: auto; }
+.home-status dt { color: var(--ice); margin-bottom: .5rem; }
+.home-status > a { display: inline-block; margin-top: 1.5rem; }
+@media (max-width: 850px) {
+  .metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  .metric-cell { padding: .8rem; }
+  .metric-cell .ct-digits { font-size: clamp(15px, 4.1vw, 22px); }
+  .history-bar { gap: 1px; }
+}

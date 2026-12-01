@@ -3,7 +3,8 @@ const props = defineProps<{
   text: string
 }>()
 
-const characters = computed(() => Array.from(props.text))
+const { locale } = useI18n()
+const characters = computed(() => locale.value === 'zh' ? [props.text] : Array.from(props.text))
 
 function glyph(char: string) {
   return char === ' ' ? '\u00A0' : char

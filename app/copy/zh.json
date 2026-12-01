@@ -1,0 +1,831 @@
+{
+  "home": {
+    "hero": {
+      "eyebrow": "面向 AI 编程工具的 API 网关",
+      "title": "更多 Token，更低成本。",
+      "lines": [
+        "更多 Token，",
+        "更低成本。"
+      ],
+      "description": "用一个 CodeToken 网关接入已收录的 GPT 和 Claude 模型。在 Codex 或 Cherry Studio 中配置 API Key，比较模型价格，按实际用量付费。",
+      "pricing": "查看 API 定价",
+      "endpoint": "网关地址",
+      "copy": "复制网关地址",
+      "copied": "已复制",
+      "copyFailed": "请选中并复制网关地址",
+      "clients": "客户端",
+      "gateway": "API 网关",
+      "providers": "模型服务商",
+      "request": "请求",
+      "response": "响应",
+      "diagram": "请求流程示意：客户端通过 CodeToken 向模型服务商发送请求，并接收响应。"
+    },
+    "clients": {
+      "title": "模型服务商与编程工具",
+      "providers": "模型服务商",
+      "tools": "开发工具"
+    },
+    "advantage": {
+      "eyebrow": "价格对比",
+      "title": "同一笔预算，",
+      "accent": "能用多少 Token？",
+      "description": "按相同模型和 Token 配比，对比官方 API 与 CodeToken 的费用。"
+    },
+    "capacityNote": "按相同模型、Token 配比和线性单价估算。实际扣费以 API 平台分组为准。",
+    "features": {
+      "eyebrow": "平台功能",
+      "title": "为日常编程",
+      "accent": "接入 AI 模型。"
+    },
+    "featureCards": {
+      "access": {
+        "title": "统一 API 接入",
+        "description": "根据客户端使用的协议，通过同一网关连接支持的模型。"
+      },
+      "cost": {
+        "title": "估算 API 成本",
+        "description": "在相同用量下，对照不同模型的渠道费用。"
+      },
+      "billing": {
+        "title": "按量计费",
+        "description": "在 API 平台预充值，模型请求从余额中扣费。"
+      },
+      "integration": {
+        "title": "开发工具接入",
+        "description": "查看经过核验的 Codex 和 Cherry Studio 配置步骤。"
+      },
+      "pricing": {
+        "title": "透明定价",
+        "description": "逐项比较每百万输入、输出和缓存 Token 的价格。"
+      },
+      "status": {
+        "title": "服务状态",
+        "description": "分别查看 CodeToken 网关和上游 API 的状态。"
+      }
+    },
+    "models": {
+      "eyebrow": "模型服务商",
+      "title": "按服务商",
+      "accent": "浏览模型系列。"
+    },
+    "start": {
+      "eyebrow": "快速开始",
+      "title": "从创建密钥",
+      "accent": "到首次请求。"
+    },
+    "steps": {
+      "key": {
+        "title": "获取 API Key",
+        "text": "前往 CodeToken API 平台创建密钥。",
+        "art": "API Key"
+      },
+      "endpoint": {
+        "title": "配置网关地址",
+        "text": "在工具中设置地址和密钥。具体协议与基础路径请参阅对应接入指南。",
+        "art": "API 地址"
+      },
+      "request": {
+        "title": "开始编程",
+        "text": "选择当前密钥有权使用的模型，发送第一次请求。",
+        "art": "选择模型"
+      }
+    },
+    "integrations": {
+      "eyebrow": "接入指南",
+      "title": "在熟悉的工具中",
+      "accent": "调用模型。"
+    },
+    "calculator": {
+      "eyebrow": "费用计算器",
+      "title": "规划你的",
+      "accent": "Token 预算。",
+      "description": "根据用量计算费用，或从预算反推可用 Token 数。"
+    },
+    "pricing": {
+      "eyebrow": "API 定价",
+      "title": "对比不同模型的",
+      "accent": "Token 单价。",
+      "description": "预充值后按量计费，单位为美元 / 百万 Token。"
+    },
+    "faq": {
+      "title": "常见",
+      "accent": "问题"
+    },
+    "contact": {
+      "title": "为下一个项目",
+      "accent": "准备更多 Token。",
+      "description": "使用 CodeToken API Key，通过统一网关调用已支持的 AI 模型。"
+    }
+  },
+  "labels": {
+    "key": "获取 API Key",
+    "modelPending": "模型列表待确认",
+    "pricingPending": "渠道价格待确认",
+    "model": "模型",
+    "category": "Token 类别",
+    "tokens": "Token",
+    "priceTable": "模型价格对比",
+    "provider": "服务商",
+    "multiplier": "计费倍率",
+    "byKind": "按 Token 类别",
+    "mock": "示例数据",
+    "mockNote": "预览中的模型和费率仅为示例。",
+    "official": "官方 API",
+    "gateway": "CodeToken",
+    "unit": "美元 / 百万 Token",
+    "source": "官方价格",
+    "tableNote": "输入列展示未命中缓存的 Token。“—”表示缺少报价或该项不适用。每项价格仅适用于列出的模型与档位。",
+    "inputPrice": "官方输入",
+    "outputPrice": "官方输出",
+    "gatewayInput": "CodeToken 输入",
+    "gatewayOutput": "CodeToken 输出",
+    "mode": "计算模式",
+    "usageMode": "用量计算费用",
+    "budgetMode": "预算计算 Token",
+    "inputNote": "每个输入 Token 只计入未缓存输入、缓存读取或缓存写入中的一项。",
+    "budgetNote": "仅计未缓存输入和输出。两种容量采用相同预算与配比。",
+    "amountsInvalid": "请输入有效的非负数。换算后的 Token 数必须是有效范围内的整数。",
+    "budgetInvalid": "请输入有效的预算和 0 至 100 之间的输入占比。估算有限容量需要正的加权单价。",
+    "budget": "预算（美元）",
+    "inputShare": "输入占比（%）",
+    "outputShare": "输出占比",
+    "officialCost": "官方 API 费用",
+    "effectiveCost": "CodeToken API 费用",
+    "estimatedSavings": "预计节省",
+    "savingsPercentage": "节省比例",
+    "inputTokens": "预计输入 Token",
+    "outputTokens": "预计输出 Token",
+    "estimateNote": "结果用于预算规划，实际扣费以 API 平台账单为准。"
+  },
+  "scopeCopy": {
+    "standard-gpt": {
+      "label": "标准档 · 输入 ≤272K",
+      "note": "全球标准处理，单次提示最多 272,000 个输入 Token。超过阈值会改变整段会话的档位。OpenAI 区域处理加收 10%，工具另行计费。"
+    },
+    "long-gpt": {
+      "label": "长上下文 · 输入 >272K",
+      "note": "全球标准处理，单次提示超过 272,000 个输入 Token 后，整段会话的输入和输出按长上下文计费。区域处理加收 10%，工具另行计费。"
+    },
+    "standard-claude": {
+      "label": "标准档 · 全球",
+      "note": "Claude 原生上下文窗口内的全球标准 API 价格。Anthropic 仅限美国的推理加收 10%。批处理、工具及其他模式单独计价。"
+    },
+    "standard": {
+      "label": "标准文本",
+      "note": "文本 Token 按线性单价计算，可合计同档位的多次请求。工具费及其他档位另计。"
+    }
+  },
+  "tokenLabels": {
+    "input": "未缓存输入",
+    "output": "输出",
+    "cachedInput": "缓存命中",
+    "cacheWrite": "缓存写入（5 分钟）",
+    "cacheWrite1h": "缓存写入（1 小时）"
+  },
+  "availabilityText": {
+    "available": "已收录，可接入",
+    "coming-soon": "即将上线",
+    "unknown": "接入情况待确认",
+    "unavailable": "不可用"
+  },
+  "billingTerms": [
+    {
+      "question": "输入 Token",
+      "answer": "发送给模型的新内容。将未缓存输入与按缓存读取或写入计费的 Token 分开统计。"
+    },
+    {
+      "question": "输出 Token",
+      "answer": "模型生成的内容。使用请求记录中返回的输出 Token 数。"
+    },
+    {
+      "question": "缓存命中",
+      "answer": "请求复用了已保存的输入前缀，服务商可以对读取设置独立单价。"
+    },
+    {
+      "question": "缓存写入",
+      "answer": "创建或刷新可复用提示前缀的输入。写入价格可能随缓存有效期变化。"
+    },
+    {
+      "question": "计费倍率",
+      "answer": "同一模型、档位和 Token 类别下，渠道价与官方价的比值。官方价为零时无法计算可比倍率。"
+    },
+    {
+      "question": "CodeToken 实际价格",
+      "answer": "所选计费分组已确认的渠道单价。已公布的分项价优先于模型或服务商倍率。"
+    },
+    {
+      "question": "按量计费",
+      "answer": "先在 API 平台预充值，再按请求用量从余额扣费。实际扣费可在平台账单核对。"
+    }
+  ],
+  "capabilityText": {
+    "reasoning": "推理",
+    "tools": "工具调用",
+    "streaming": "流式输出",
+    "vision": "图像输入",
+    "structured-output": "结构化输出"
+  },
+  "modelText": {
+    "openai-gpt-5-5": {
+      "description": "在 Codex 中用 GPT-5.5 联合分析代码、测试和设计文档。单次输入长度决定官方定价档位。",
+      "seo": {
+        "title": "GPT-5.5 API 接入与价格 | CodeToken",
+        "description": "查看 GPT-5.5 的 Codex 请求 ID、标准与长上下文价格，以及公开缓存配比下的费用估算。"
+      },
+      "uses": [
+        "结合实现和测试数据追踪失败用例。",
+        "对照设计文档审查跨文件修改。"
+      ],
+      "faq": [
+        {
+          "question": "可以调整 GPT-5.5 公开示例的缓存命中率吗？",
+          "answer": "公开比价固定了输入、输出和缓存命中的比例，可以按同一比例缩放总量。自定义配比需要已核验的渠道分项价。"
+        },
+        {
+          "question": "CodeToken 列出的 GPT-5.5 ID 是什么？",
+          "answer": "公开指南使用 gpt-5.5。请在已导入网关配置的 Codex 中选择该 ID。"
+        }
+      ]
+    },
+    "openai-gpt-5-4": {
+      "description": "GPT-5.4 可分析文本与代码。为小型补丁和长仓库提示估算费用时，可以分别查看标准与长上下文档位。",
+      "seo": {
+        "title": "GPT-5.4 API 接入与价格 | CodeToken",
+        "description": "配置 Codex 使用 GPT-5.4，按补丁审查或仓库重构所需的输入长度比较官方 Token 费率。"
+      },
+      "uses": [
+        "根据一组相关文件制定重构计划。",
+        "结合回归测试审查小型补丁。"
+      ],
+      "faq": [
+        {
+          "question": "GPT-5.4 何时使用长上下文价格？",
+          "answer": "单次提示超过 272,000 个输入 Token 时，OpenAI 对整段会话应用长上下文费率。"
+        },
+        {
+          "question": "可以套用 GPT-5.5 的比价吗？",
+          "answer": "GPT-5.4 有独立的官方价格，该版本的渠道价格也需单独确认。"
+        }
+      ]
+    },
+    "anthropic-opus-4-8": {
+      "description": "Claude Opus 4.8 可结合可复用的项目说明处理多步骤编程任务。官方对缓存读取和两种写入时长分别定价。",
+      "seo": {
+        "title": "Claude Opus 4.8 API 接入与价格 | CodeToken",
+        "description": "查阅 Claude Opus 4.8 的公开收录情况与缓存单价，估算多轮代码审查的重复输入成本。"
+      },
+      "uses": [
+        "对照同一份架构说明连续审查补丁。",
+        "结合追踪记录和实现笔记排查故障。"
+      ],
+      "faq": [
+        {
+          "question": "Opus 4.8 的估算应采用哪套基价？",
+          "answer": "价格表使用 Anthropic 公布的 Opus 4.8 单价。CodeToken 旧版比价的官方基价不同，不能沿用其混合估算。"
+        }
+      ]
+    },
+    "anthropic-opus-4-7": {
+      "description": "Claude Opus 4.7 适合对照设计材料审查代码变更。规划长输入时，请查阅该版本的原生规格。",
+      "seo": {
+        "title": "Claude Opus 4.7 API 接入与价格 | CodeToken",
+        "description": "查找 Claude Opus 4.7 接入信息，比较缓存有效期对多轮设计与代码审查费用的影响。"
+      },
+      "uses": [
+        "对照设计规格核查实现。",
+        "复用同一项目上下文评审更新的补丁。"
+      ],
+      "faq": [
+        {
+          "question": "如何估算 Opus 4.7 多轮审查的成本？",
+          "answer": "存储前缀时计入缓存写入，复用时计入缓存读取。修改后的补丁输入和模型回复分别计费。"
+        }
+      ]
+    },
+    "anthropic-opus-4-6": {
+      "description": "Claude Opus 4.6 可结合已有代码和长技术文档进行推理。参考价格覆盖短时和一小时提示缓存。",
+      "seo": {
+        "title": "Claude Opus 4.6 API 接入与价格 | CodeToken",
+        "description": "核对 Claude Opus 4.6 的 CodeToken 收录情况，为代码迁移任务比较输入、输出与缓存成本。"
+      },
+      "uses": [
+        "规划代码迁移的实施顺序。",
+        "梳理分散在多份技术文档中的依赖。"
+      ],
+      "faq": [
+        {
+          "question": "哪些 Token 计入 Opus 4.6 未缓存输入？",
+          "answer": "没有作为缓存读取或写入计费的新输入应计入未缓存输入。使用计算器时，请分别填写各类用量。"
+        }
+      ]
+    },
+    "anthropic-sonnet-5": {
+      "description": "Claude Sonnet 5 为日常编程提供独立的价格档位。重复请求时可分别比较读取、写入与生成费用。",
+      "seo": {
+        "title": "Claude Sonnet 5 API 接入与价格 | CodeToken",
+        "description": "了解 Claude Sonnet 5 的官方 Token 单价，为编写测试或解释代码变更估算预算。"
+      },
+      "uses": [
+        "根据函数说明补充测试。",
+        "为发布说明解释补丁内容。"
+      ],
+      "faq": [
+        {
+          "question": "能用 Opus 的单价估算 Sonnet 5 吗？",
+          "answer": "Sonnet 5 有独立的输入、输出和缓存价格。请选择 Sonnet 模型，并在 API 平台确认密钥所属分组。"
+        }
+      ]
+    }
+  },
+  "pages": {
+    "pricing": {
+      "title": "AI API 定价与计费倍率对比 | CodeToken",
+      "description": "逐档比较 GPT 和 Claude 的输入、输出与缓存单价，查看已公开的 CodeToken 渠道比价及适用条件。"
+    },
+    "providers": {
+      "title": "AI API 服务商与模型生态 | CodeToken",
+      "description": "按 OpenAI、Anthropic 和 DeepSeek 查看模型系列、官方价目与 CodeToken 接入核验情况。"
+    },
+    "models": {
+      "title": "GPT 与 Claude API 模型目录 | CodeToken",
+      "description": "按服务商、原生能力和接入状态筛选模型，查看请求标识、上下文规格和 Token 价格。"
+    }
+  },
+  "pricingFaq": [
+    {
+      "question": "美元 / 百万 Token 如何换算？",
+      "answer": "每列单价对应该类别的一百万 Token。例如 250,000 个未缓存输入 Token 的费用是所在档位输入单价的 0.25 倍。"
+    },
+    {
+      "question": "一个倍率适用于所有请求吗？",
+      "answer": "请使用同一模型、渠道、档位及 Token 类别的倍率。混合示例还要求相同的用量配比。"
+    },
+    {
+      "question": "估算时应选择哪个缓存价格？",
+      "answer": "复用前缀时选择读取价；创建前缀时按请求指定的缓存时长选择写入价。"
+    },
+    {
+      "question": "预充值如何扣费？",
+      "answer": "充值会增加 API 平台余额。平台按照密钥、渠道和实际用量扣费，按量使用无需订购月费套餐。"
+    }
+  ],
+  "providerText": {
+    "openai": {
+      "heading": "OpenAI API 接入与定价",
+      "description": "在 Codex 中使用 GPT 生成代码、定位错误和分析实现方案。",
+      "overview": "Codex 可以使用 CodeToken 密钥在本地代码仓库工作。选定 GPT 版本后，检查单次提示长度，长提示可能改变整段会话的官方价格。",
+      "access": "CodeToken 指南说明了如何用 CC Switch 导入 Codex 配置，也记录了 Cherry Studio 的 OpenAI 格式配置。",
+      "seo": {
+        "title": "OpenAI API 中转、GPT 接入与定价 | CodeToken",
+        "description": "了解 Codex 支持的 GPT 版本，比较标准与长上下文价格，并按指南导入 CodeToken 配置。"
+      },
+      "faq": [
+        {
+          "question": "如何在 Codex 中选择 GPT 模型？",
+          "answer": "在 API 平台创建密钥，按接入指南导入 Codex 配置，再选择指南列出的 GPT 请求 ID。"
+        },
+        {
+          "question": "提示超过上下文阈值后怎样计费？",
+          "answer": "OpenAI 对整段会话应用长上下文费率。各 GPT 价格表列出阈值和两档官方单价。"
+        },
+        {
+          "question": "Codex 配置决定 Token 单价吗？",
+          "answer": "密钥的计费分组由 API 平台分配。估算生产成本前，请先核对分组。"
+        }
+      ]
+    },
+    "anthropic": {
+      "heading": "Claude API 接入与定价",
+      "description": "查看 Claude Sonnet 和 Opus 模型，比较提示缓存的读取与写入费用。",
+      "overview": "Claude 分别对新输入、生成内容和可复用提示前缀计价。编程会话需要重复使用长指令时，缓存有效期会影响费用。",
+      "access": "CodeToken 指南列出了 Claude Code 和目录中的 Claude 版本。请在 API 平台查看当前密钥支持的具体模型。",
+      "seo": {
+        "title": "Claude API 中转、模型接入与缓存定价 | CodeToken",
+        "description": "查看已收录的 Claude Opus、Sonnet 版本及缓存读写单价，了解 Claude Code 接入核验进度。"
+      },
+      "faq": [
+        {
+          "question": "在哪里选择 Claude 版本？",
+          "answer": "在 API 平台查看密钥所属渠道的模型选择器。本页的模型卡片对应公开指南列出的版本。"
+        },
+        {
+          "question": "缓存写入与读取如何计费？",
+          "answer": "Anthropic 分别为创建前缀和复用前缀定价。模型价格明细列出了 5 分钟与 1 小时的写入费率。"
+        },
+        {
+          "question": "如何配置 Claude Code？",
+          "answer": "公开指南提到了 Claude Code。客户端鉴权设置和网关模型 ID 仍待核验，接入指南目录记录了当前进度。"
+        }
+      ]
+    },
+    "deepseek": {
+      "heading": "DeepSeek API 接入状态与定价",
+      "description": "查看 DeepSeek 接入核验进度及官方 Token 价目。",
+      "overview": "DeepSeek 对缓存命中和未命中分别计价。官方价目适用于其自有 API。CodeToken 公开指南尚未列出 DeepSeek 模型或渠道价格。",
+      "access": "DeepSeek 请求所需的 CodeToken 端点、协议和模型 ID 均待确认，可先查阅官方价格参考。",
+      "seo": {
+        "title": "DeepSeek API 接入状态与官方价格 | CodeToken",
+        "description": "查询 CodeToken 是否已公布 DeepSeek 模型 ID 和渠道价格，并查阅 DeepSeek 官方缓存命中与未命中报价。"
+      },
+      "faq": [
+        {
+          "question": "可以用 CodeToken 调用 DeepSeek 吗？",
+          "answer": "公开指南尚未列出 DeepSeek 模型。请以 API 平台为你的密钥返回的模型列表为准。"
+        },
+        {
+          "question": "目前可以核对哪些价格？",
+          "answer": "DeepSeek 官网列出了自有 API 单价。CodeToken 的渠道价格及计费倍率仍待确认。"
+        },
+        {
+          "question": "有可用的 DeepSeek 接入示例吗？",
+          "answer": "发布网关示例需要已核验的模型 ID 和请求格式。对应信息确认后，可在接入指南目录查看。"
+        }
+      ]
+    }
+  },
+  "calc": {
+    "units": {
+      "tokens": "Token",
+      "K": "千 Token（K）",
+      "M": "百万 Token（M）"
+    },
+    "unit": "Token 单位",
+    "scope": "计价档位",
+    "fixed": "公开配比",
+    "budgetBasis": "预算假设",
+    "uncachedBasis": "未缓存输入与输出",
+    "publishedTokens": "按公开配比估算的 CodeToken 用量",
+    "total": "多次请求的 Token 总量",
+    "budgets": "常用预算",
+    "inputCost": "未缓存输入",
+    "outputCost": "输出",
+    "cacheCost": "缓存读写",
+    "breakdown": "分项费用",
+    "compare": "官方 API 费用对比",
+    "officialTokens": "官方 API 可用 Token",
+    "effectiveTokens": "CodeToken 可用 Token",
+    "advantage": "每美元可用 Token 倍率",
+    "zero": "Token 单价为零，无有限上限",
+    "unknown": "本档位的 CodeToken 分项报价待确认，官方费用按服务商公布的价格估算。",
+    "unavailable": "当前选项没有可用于估算的公开价格。",
+    "nonlinear": "此档位需要按具体用量报价，线性估算无法覆盖全部计费条件。",
+    "copy": "复制结果",
+    "freeNote": "加权 Token 单价为零，无法根据预算得出有限的用量上限。",
+    "fixedNote": "按公开配比估算的 CodeToken 费用",
+    "scopeLink": "打开完整计算器",
+    "faq": [
+      {
+        "question": "为什么有时看不到 CodeToken 费用？",
+        "answer": "每个有用量的类别都需要对应档位的渠道单价。已公布的服务商价格仍可用于计算官方费用。"
+      },
+      {
+        "question": "预算估算有哪些假设？",
+        "answer": "默认按输入与输出占比、未缓存输入和单一档位计算。公开配比使用其注明的缓存命中率和混合倍率，各类 Token 数向下取整。"
+      },
+      {
+        "question": "能按整月 Token 总量选择上下文档位吗？",
+        "answer": "档位取决于每段会话的上下文规则。请先分档计算，再汇总费用。"
+      }
+    ]
+  },
+  "developerPages": {
+    "integrations": {
+      "title": "AI 编程工具接入指南 | CodeToken",
+      "description": "按客户端查找 Codex、Cherry Studio 配置步骤、已核验的模型与 API 地址，并查看其他工具的支持进度。"
+    },
+    "calculator": {
+      "title": "AI Token 费用计算器 — API 成本与预算估算 | CodeToken",
+      "description": "输入 GPT 或 Claude 的使用量，分别估算官方与已公开的渠道费用，也可按预算反推可用 Token 数。"
+    },
+    "docs": {
+      "title": "CodeToken API 文档 — 密钥、端点与计费",
+      "description": "从首次请求开始，查找 API Key、客户端网关地址与模型 ID，核对 Token 计费并排查请求错误。"
+    }
+  },
+  "docCategories": {
+    "start": "快速入门",
+    "reference": "API 参考",
+    "models": "模型接入",
+    "billing": "计费与用量",
+    "help": "故障排查"
+  },
+  "toolCategories": {
+    "coding-agent": "AI 编程助手",
+    "editor": "代码编辑器",
+    "extension": "IDE 扩展",
+    "sdk": "SDK 与开发库",
+    "client": "API 客户端"
+  },
+  "toolStatuses": {
+    "supported": "已支持",
+    "experimental": "实验性支持",
+    "coming-soon": "即将上线",
+    "unavailable": "不可用",
+    "unknown": "待核验"
+  },
+  "sortLabels": {
+    "catalog": "目录顺序",
+    "input-asc": "CodeToken 输入价从低到高",
+    "input-desc": "CodeToken 输入价从高到低",
+    "output-asc": "CodeToken 输出价从低到高",
+    "output-desc": "CodeToken 输出价从高到低",
+    "official-input-asc": "官方输入价从低到高",
+    "official-input-desc": "官方输入价从高到低",
+    "official-output-asc": "官方输出价从低到高",
+    "official-output-desc": "官方输出价从高到低",
+    "multiplier-asc": "可比输入倍率从低到高",
+    "multiplier-desc": "可比输入倍率从高到低"
+  },
+  "faqItems": [
+    {
+      "id": "overview",
+      "question": "CodeToken 是什么？",
+      "answer": "CodeToken 是面向开发者的多模型 API 网关，可配合 Codex 等编程工具使用。"
+    },
+    {
+      "id": "pricing",
+      "question": "CodeToken 如何计费？",
+      "answer": "先在 API 平台预充值，再按所选模型、计费分组和实际 Token 类别从余额扣费。"
+    },
+    {
+      "id": "multiplier",
+      "question": "计费倍率表示什么？",
+      "answer": "同一计费类别的官方单价乘以适用倍率，即可估算渠道单价。请核对档位和单独公布的分项价格。"
+    },
+    {
+      "id": "models",
+      "question": "支持哪些 AI 模型？",
+      "answer": "目录列出 CodeToken 指南记录的 GPT 和 Claude 版本。当前密钥可用的模型请在 API 平台查看。"
+    },
+    {
+      "id": "key",
+      "question": "如何获取 API Key？",
+      "answer": "点击“获取 API Key”前往 CodeToken API 平台，即可创建和管理密钥。"
+    },
+    {
+      "id": "codex",
+      "question": "Codex 可以使用 CodeToken 吗？",
+      "answer": "可以。请按 Codex 接入指南导入与密钥对应的配置，再在 CLI 中选择可用模型。"
+    },
+    {
+      "id": "claude-code",
+      "question": "Claude Code 可以使用 CodeToken 吗？",
+      "answer": "CodeToken 公开资料提到了 Claude Code。客户端端点、鉴权配置及网关模型 ID 仍待核验，正式接入教程尚未发布。"
+    },
+    {
+      "id": "subscription",
+      "question": "需要购买月费套餐吗？",
+      "answer": "按量计费使用预充值余额，无需购买月费套餐。"
+    },
+    {
+      "id": "calculator",
+      "question": "如何估算 API 费用？",
+      "answer": "在计算器中选择有报价的模型，分别填写各类 Token 用量。也可以输入预算与输入占比，估算可用 Token。"
+    },
+    {
+      "id": "availability",
+      "question": "在哪里查看服务状态？",
+      "answer": "服务状态页分别展示网关指标、CodeToken 模型访问状态和官方 API 组件状态。“状态未知”表示来源尚未确认该项状态。"
+    }
+  ],
+  "freshnessLabel": {
+    "fresh": "数据有效",
+    "stale": "数据已过期",
+    "unavailable": "数据不可用"
+  },
+  "gatewayTitle": {
+    "operational": "CodeToken 网关运行正常",
+    "degraded": "网关性能下降",
+    "partial-outage": "部分网关服务中断",
+    "major-outage": "网关重大服务中断",
+    "maintenance": "网关维护中",
+    "unknown": "网关状态未知"
+  },
+  "incidentLabel": {
+    "investigating": "调查中",
+    "identified": "已定位",
+    "monitoring": "观察中",
+    "resolved": "已解决",
+    "scheduled": "已计划",
+    "in-progress": "进行中",
+    "unknown": "事件状态未知"
+  },
+  "incidentSourceLabel": {
+    "gateway": "CodeToken 网关",
+    "provider-access": "CodeToken 模型访问",
+    "provider-official": "官方 API"
+  },
+  "metricCopy": {
+    "requests": {
+      "label": "请求数",
+      "unit": "次",
+      "window": "自监控开始累计"
+    },
+    "tokens": {
+      "label": "Token 总量",
+      "unit": "Token",
+      "window": "自监控开始累计"
+    },
+    "todayTokens": {
+      "label": "当日 Token",
+      "unit": "Token",
+      "window": "来源统计日 · 时区未公布"
+    },
+    "successRate": {
+      "label": "请求成功率",
+      "unit": "%",
+      "window": "统计窗口未公布"
+    },
+    "errorRate": {
+      "label": "请求错误率",
+      "unit": "%",
+      "window": "统计窗口未公布"
+    },
+    "qps": {
+      "label": "平均 QPS",
+      "unit": "req/s",
+      "window": "实时平均值 · 窗口未公布"
+    },
+    "tps": {
+      "label": "平均 TPS",
+      "unit": "tok/s",
+      "window": "实时平均值 · 窗口未公布"
+    },
+    "ttft": {
+      "label": "首个 Token 延迟（TTFT）",
+      "unit": "ms",
+      "window": "实时平均值 · 窗口未公布"
+    },
+    "cpu": {
+      "label": "CPU 使用率",
+      "unit": "%",
+      "window": "观测时刻"
+    },
+    "memory": {
+      "label": "内存使用率",
+      "unit": "%",
+      "window": "观测时刻"
+    },
+    "loadFirst": {
+      "label": "平均负载 · 第一项",
+      "unit": "负载",
+      "window": "统计窗口未公布"
+    },
+    "loadSecond": {
+      "label": "平均负载 · 第二项",
+      "unit": "负载",
+      "window": "统计窗口未公布"
+    },
+    "loadThird": {
+      "label": "平均负载 · 第三项",
+      "unit": "负载",
+      "window": "统计窗口未公布"
+    },
+    "upstreamScore": {
+      "label": "上游健康分",
+      "unit": "/ 100",
+      "window": "统计窗口未公布"
+    }
+  },
+  "stateLabel": {
+    "operational": "运行正常",
+    "degraded": "性能下降",
+    "partial-outage": "部分服务中断",
+    "major-outage": "重大服务中断",
+    "maintenance": "维护中",
+    "unknown": "状态未知"
+  },
+  "statusCopy": {
+    "title": "CodeToken 服务状态",
+    "crumb": "服务状态",
+    "description": "查看 CodeToken 网关可用性、请求性能，以及 AI 服务商官方 API 组件的运行情况。",
+    "gateway": "CodeToken 网关",
+    "gatewayKnown": "网关状态来自 CodeToken 监控。",
+    "gatewayUnknown": "公开数据源提供请求指标，尚未给出网关整体可用性结论。",
+    "accessWarning": "部分服务商的调用渠道出现性能下降。",
+    "performance": "网关性能",
+    "trends": "网关历史趋势",
+    "providers": "AI 服务商状态",
+    "availability": "可用性历史",
+    "active": "当前事件",
+    "history": "历史事件",
+    "information": "状态数据说明",
+    "gatewaySource": "CodeToken 网关监测数据",
+    "sampleTime": "采样时间",
+    "updated": "更新时间",
+    "lastFetched": "最近成功获取",
+    "lastChecked": "最近检查",
+    "timeUnknown": "数据不可用",
+    "noData": "暂无数据",
+    "sampleMissing": "缺少有效样本",
+    "noMetrics": "暂无有效的网关性能数据。",
+    "metricDetails": "负载与上游指标",
+    "noTrends": "网关目前发布单次快照，暂无请求量、Token 和延迟的连续历史数据。",
+    "noAvailability": "暂无历史数据",
+    "gatewayHistory": "CodeToken 尚未公开按时间统计的网关可用率记录。",
+    "refresh": "手动刷新",
+    "refreshing": "刷新中…",
+    "auto": "每 60 秒自动刷新",
+    "paused": "已暂停自动刷新",
+    "refreshFailed": "刷新失败。有历史读数的项目显示最近一次成功获取的数据。",
+    "access": "CodeToken 模型访问状态",
+    "official": "官方 API 状态",
+    "providerLevel": "服务商级状态",
+    "modelScope": "以下读数覆盖整个服务商，暂无单模型监测数据。",
+    "noAccess": "暂无按服务商划分的公开请求样本。",
+    "window": "采样窗口",
+    "seconds": "秒",
+    "samples": "采样请求数",
+    "success": "请求成功率",
+    "ttft": "平均 TTFT",
+    "latency": "平均延迟",
+    "services": "API 组件",
+    "officialLink": "查看官方状态",
+    "systemLink": "查看服务状态",
+    "officialUnknown": "来源未明确报告这些 API 组件的当前运行状态。",
+    "providerIncidents": "当前官方事件",
+    "officialHistory": "官方组件可用性",
+    "historyScope": "DeepSeek 按所示 UTC 时间窗口统计每个 API 组件的可用性。每一天显示已记录区间内最严重的状态。灰色表示当天缺少区间记录。",
+    "filter": "筛选历史事件",
+    "all": "全部",
+    "codeToken": "CodeToken",
+    "more": "显示更多事件",
+    "emptyActive": "来源未报告当前事件。",
+    "partialActive": "当前可读取的来源未报告进行中的事件。",
+    "incidentsUnavailable": "事件数据不可用。",
+    "emptyHistory": "现有历史记录中没有匹配的已解决事件。",
+    "limitedIncidents": "事件记录可能不完整。",
+    "codeTokenMissing": "CodeToken 网关和模型访问渠道尚未提供事件数据源。",
+    "started": "开始时间",
+    "incidentUpdated": "更新时间",
+    "providerAccessSuffix": "模型访问",
+    "gatewayNote": "请求数为累计值，Token 总量保留发布者提供的精度。实时平均值的统计时长和请求错误归因尚未公开。",
+    "accessNote": "服务商访问状态需要可归属到该服务商的 CodeToken 请求样本。目前网关仅公开全站汇总。",
+    "officialNote": "官方读数仅覆盖列出的 API 组件。事件标题保留原文，状态变化按各服务商的发布时间更新。",
+    "cacheNote": "网关读数缓存 45 秒，官方读数缓存 5 分钟。获取失败时会标记旧读数，超过 1 小时后停止作为当前值展示。",
+    "coverageNote": "OpenAI 发布滚动事件列表。历史记录仅包含与所选 API 组件相关的事件。所有时间均为 UTC。",
+    "homepage": {
+      "title": "实时服务状态"
+    }
+  },
+  "statusSeo": {
+    "title": "CodeToken API 服务状态与官方组件监控",
+    "description": "查看 CodeToken 网关指标、服务商访问样本和 OpenAI、Anthropic、DeepSeek 官方事件，核对每项读数的来源和更新时间。"
+  },
+  "homeSeo": {
+    "title": "CodeToken — 面向开发者的 AI API 中转站",
+    "description": "通过统一网关在 Codex 和 Cherry Studio 中使用已收录的 GPT 与 Claude 模型，比较 API 定价，估算 Token 预算并查阅接入指南。"
+  },
+  "articles": {
+    "getting-started": {
+      "title": "首次使用 CodeToken",
+      "description": "创建平台密钥，选择经过核验的客户端，并用账户用量记录确认首个请求。"
+    },
+    "authentication": {
+      "title": "API Key 身份验证",
+      "description": "选择正确的密钥与登录方式，检查 Codex 或 Cherry Studio 实际使用的凭证。"
+    },
+    "base-url": {
+      "title": "网关地址与客户端端点",
+      "description": "查找 Cherry Studio 应填写的 API 地址，了解 Codex 如何从导入配置获取端点。"
+    },
+    "supported-models": {
+      "title": "查找密钥支持的模型",
+      "description": "区分网页 slug 与网关模型 ID，在客户端选择当前密钥有权调用的模型。"
+    },
+    "pricing": {
+      "title": "理解 API 定价与倍率",
+      "description": "阅读模型计价档位，区分官方价与渠道价，核对固定用量配比示例。"
+    },
+    "token-usage": {
+      "title": "统计 Token 用量",
+      "description": "分开计算未缓存输入、缓存读写和生成输出，按同一档位汇总会话成本。"
+    },
+    "errors": {
+      "title": "诊断 API 请求错误",
+      "description": "从鉴权、余额、模型权限及网络连接入手，定位被客户端拒绝的请求。"
+    },
+    "troubleshooting": {
+      "title": "排查客户端配置问题",
+      "description": "处理空模型列表和未激活的 Codex 配置，整理向支持人员反馈所需的信息。"
+    }
+  },
+  "clients": {
+    "codex": {
+      "description": "通过 CC Switch 导入服务商配置，在 Codex CLI 中使用 CodeToken API Key。",
+      "compatibility": "Codex 服务商配置"
+    },
+    "claude-code": {
+      "description": "CodeToken 公开资料列出了 Claude Code。可复现的配置仍需要核实专用端点、鉴权设置和网关模型 ID。",
+      "compatibility": "Claude Code 配置待核验"
+    },
+    "cherry-studio": {
+      "description": "以 OpenAI 格式添加 CodeToken，获取密钥可用的模型后即可在桌面端开始对话。",
+      "compatibility": "OpenAI 格式客户端"
+    },
+    "openai-sdk": {
+      "description": "发布 SDK 请求示例需要已核验的网关基础路径、鉴权头及特定模型支持的操作。",
+      "compatibility": "SDK 请求格式待核验"
+    }
+  }
+}

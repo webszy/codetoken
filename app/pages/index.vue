@@ -1,25 +1,16 @@
 <script setup lang="ts">
-import { site } from '~/data/site'
+const { homeSeo } = useSiteCopy()
+const { homeCrumb } = useNavigationCrumbs()
 
 useHomeMotion()
 
-useSeoMeta({
-  title: site.name,
-  description: site.description,
-  robots: 'noindex, nofollow',
-  ogTitle: site.name,
-  ogDescription: site.description,
-  ogType: 'website',
-  ogSiteName: site.name,
-  ogUrl: site.url,
-  twitterCard: 'summary_large_image',
-  twitterTitle: site.name,
-  twitterDescription: site.description,
-})
+const crumbs = [homeCrumb]
+usePageSeo(homeSeo, crumbs)
 </script>
 
 <template>
   <main id="main" class="flex-1">
+    <PageBreadcrumb :items="crumbs" class="sr-only" />
     <HomeHero />
     <HomeClients />
     <HomeMission />
@@ -27,9 +18,10 @@ useSeoMeta({
     <HomeSolutions />
     <HomeProcess />
     <HomeEcosystem />
-    <HomeResults />
+    <HomeCalculator />
     <HomePricing />
+    <HomeResults />
     <HomeFaq />
+    <HomeContact />
   </main>
-  <HomeContact />
 </template>

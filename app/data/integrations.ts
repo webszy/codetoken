@@ -1,0 +1,75 @@
+import type { Integration } from '../types/developer.ts'
+import { site } from './site.ts'
+
+const checked = { sourceUrl: site.guideUrl, verifiedAt: '2026-12-02' }
+const relatedDocIds = ['authentication', 'base-url', 'supported-models', 'pricing', 'errors']
+export const integrations: Integration[] = [
+  {
+    id: 'codex',
+    slug: 'codex',
+    name: 'Codex',
+    logo: '/assets/brands/codex.svg',
+    category: 'coding-agent',
+    description: 'Use a CodeToken key in the Codex CLI by importing its provider profile with CC Switch.',
+    compatibility: 'Codex provider profile',
+    status: 'supported',
+    supportedProviderIds: ['openai'],
+    supportedModelIds: ['openai-gpt-5-5', 'openai-gpt-5-4'],
+    websiteUrl: 'https://developers.openai.com/codex/cli',
+    ...checked,
+    guideId: 'codex',
+    relatedDocIds,
+    indexable: true,
+  },
+  {
+    id: 'claude-code',
+    slug: 'claude-code',
+    name: 'Claude Code',
+    logo: '/assets/brands/claudecode.svg',
+    category: 'coding-agent',
+    description:
+      'CodeToken lists Claude Code. A reproducible setup still needs the Claude-specific endpoint, authentication settings and a gateway model ID.',
+    compatibility: 'Claude Code configuration pending',
+    status: 'unknown',
+    supportedProviderIds: [],
+    supportedModelIds: [],
+    websiteUrl: 'https://code.claude.com/docs/',
+    ...checked,
+    relatedDocIds: [],
+    indexable: false,
+  },
+  {
+    id: 'cherry-studio',
+    slug: 'cherry-studio',
+    name: 'Cherry Studio',
+    logo: '/assets/brands/cherrystudio.svg',
+    category: 'client',
+    description:
+      'Add CodeToken as an OpenAI-format provider, fetch the models available to your key and start a chat.',
+    compatibility: 'OpenAI-format client',
+    status: 'supported',
+    supportedProviderIds: [],
+    supportedModelIds: [],
+    websiteUrl: 'https://www.cherry-ai.com/download',
+    ...checked,
+    guideId: 'cherry-studio',
+    relatedDocIds,
+    indexable: true,
+  },
+  {
+    id: 'openai-sdk',
+    slug: 'openai-sdk',
+    name: 'OpenAI SDK',
+    logo: '/assets/brands/openai.svg',
+    category: 'sdk',
+    description:
+      'A verified SDK request needs a gateway base path, authentication header and a documented operation for the selected model.',
+    compatibility: 'SDK request format pending',
+    status: 'unknown',
+    supportedProviderIds: [],
+    supportedModelIds: [],
+    websiteUrl: 'https://developers.openai.com/api/docs/libraries',
+    relatedDocIds: [],
+    indexable: false,
+  },
+]
