@@ -10,16 +10,16 @@ export interface SectionCopy {
 export const home = {
   hero: {
     eyebrow: 'The API gateway for AI coding',
-    title: 'More tokens. Less cost.',
-    lines: ['More tokens.', 'Less cost.'],
+    lines: ['More tokens. Less cost.', 'Your CodeToken is Here'],
     description:
-      'Use Codex or Cherry Studio with a CodeToken key. Compare model rates, plan your token budget, and pay as you go.',
+      'Set up Codex with a CodeToken key, compare GPT and Claude API rates, and estimate what your next coding task will cost.',
     pricing: 'Explore Pricing',
     endpoint: 'Gateway host',
     copy: 'Copy endpoint',
     copied: 'Copied!',
     copyFailed: 'Select and copy the endpoint',
-    clients: 'Clients',
+    clients: 'Verified setup',
+    otherTools: 'Other coding tools',
     gateway: 'API Gateway',
     providers: 'Model providers',
     request: 'Request',
@@ -28,11 +28,28 @@ export const home = {
       'Conceptual request flow. A client sends a request through CodeToken to a model provider and receives a response.',
   },
   clients: { title: 'Providers & coding tools', providers: 'AI providers', tools: 'Developer tools' },
+  toolProfiles: {
+    'deepseek-harness': {
+      name: 'DeepSeek Harness',
+      description: 'Build an agent with DeepSeek’s open-source harness and extend it with plugins.',
+    },
+    gemini: {
+      name: 'Gemini',
+      description: 'Ask Google’s AI assistant to explain a code snippet or help debug an error.',
+    },
+    antigravity: {
+      name: 'Google Antigravity',
+      description: 'Work with coding agents to plan, implement and verify changes to a project.',
+    },
+    'hermes-agent': {
+      name: 'Hermes Agent',
+      description: 'Run the Nous Research agent in your terminal and reuse skills across tasks.',
+    },
+  },
   advantage: {
-    eyebrow: 'Pricing advantage',
-    title: 'What your token',
-    accent: 'budget buys.',
-    description: 'Compare the same model and token mix at standard API rates.',
+    eyebrow: 'OpenAI API · Standard',
+    accent: 'token pricing.',
+    description: 'Prices are in US dollars per million tokens. Input length determines the rate for the entire request.',
   },
   capacityNote:
     'Capacity assumes the same model, token mix, and linear rates. Your API platform group determines billing.',
@@ -44,8 +61,8 @@ export const home = {
         'Connect supported clients to one gateway endpoint using the protocol each client expects.',
     },
     cost: {
-      title: 'Lower API costs',
-      description: 'Explore how model-specific gateway rates change the cost of the same token usage.',
+      title: 'Pricing by context length',
+      description: 'Compare input, output and cache prices for short and long requests.',
     },
     billing: {
       title: 'Pay as you go',
@@ -53,7 +70,7 @@ export const home = {
     },
     integration: {
       title: 'Developer-friendly integration',
-      description: 'Find verified client settings for Codex and Cherry Studio.',
+      description: 'Find the endpoint and API key settings for your client in its CodeToken setup guide.',
     },
     pricing: {
       title: 'Transparent pricing',
@@ -83,7 +100,7 @@ export const home = {
       art: 'Model selection',
     },
   },
-  integrations: { eyebrow: 'Integrations', title: 'Use the tools', accent: 'you build with.' },
+  integrations: { eyebrow: 'Tool directory', title: 'Choose your', accent: 'coding tools.' },
   calculator: {
     eyebrow: 'Cost calculator',
     title: 'Plan your',
@@ -105,6 +122,12 @@ export const home = {
 } as const
 
 export const scopeCopy: Record<string, { label: string; note: string }> = {
+  'astra-short': {
+    label: 'Short · ≤272K input', note: 'Standard rates for requests with up to 272,000 input tokens.',
+  },
+  'astra-long': {
+    label: 'Long · >272K input', note: 'Above 272,000 input tokens, long-context rates apply to the entire request.',
+  },
   'standard-gpt': {
     label: 'Standard · ≤272K input', note: 'Global standard processing, up to 272,000 input tokens per prompt. A longer prompt changes the tier for the entire session. OpenAI adds 10% for regional processing. Tool fees are separate.',
   },
@@ -126,6 +149,8 @@ export const tokenLabels: Record<TokenKind, string> = {
   cachedInput: 'Cached input',
   cacheWrite: 'Cache write (5 min)',
   cacheWrite1h: 'Cache write (1 hr)',
+  cacheWrite30m: 'Cache write (30 min)',
+  cacheWrite12h: 'Cache write (12 hr)',
 }
 export const labels = {
   key: 'Get API Key',

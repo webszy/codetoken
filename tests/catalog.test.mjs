@@ -5,6 +5,7 @@ import { docPath, docSeo, getIndexableDocs, getIndexableIntegrations, integratio
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { catalogSource } from '../app/data/catalog-source.ts'
+import { homePricingModel } from '../app/data/verified-catalog.ts'
 import { site } from '../app/data/site.ts'
 import { modelText, pages, providerText } from '../app/copy/catalog.en.ts'
 import {
@@ -217,6 +218,20 @@ test('both GPT context tiers resolve their own official cache-read rate', () => 
     assert.equal(rows.find(row => row.quote.scopeKey === 'standard-gpt').rates.official.cachedInput, standard)
     assert.equal(rows.find(row => row.quote.scopeKey === 'long-gpt').rates.official.cachedInput, long)
   }
+})
+
+test('Astra retains its official cache-write windows without publishing a gateway model or discount', () => {
+  assert.equal(getModelBySlug(homePricingModel.slug), undefined)
+  const quotes = getModelPricing(homePricingModel.id)
+  assert.deepEqual(quotes.map(quote => quote.scopeKey), ['astra-short', 'astra-long'])
+  assert.deepEqual(quotes.map(quote => {
+    const rates = resolvePricing(quote)
+    assert.deepEqual(rates.effective, {})
+    assert.equal(quote.publishedMix, undefined)
+    assert.equal(rates.official.cacheWrite, undefined)
+    assert.equal(rates.official.cacheWrite1h, undefined)
+    return [rates.official.cacheWrite30m, rates.official.cacheWrite12h]
+  }), [[10, 20], [20, 40]])
 })
 
 test('SEO and sitemap include each publication once and omit query states, mock IDs and translation placeholders', () => {

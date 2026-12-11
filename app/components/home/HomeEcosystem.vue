@@ -1,9 +1,6 @@
 <script setup lang="ts">
-import { integrations } from '~/data/integrations'
-import { hasSetupGuide, integrationPath } from '~/lib/developer-directory'
-const { home, toolStatuses } = useSiteCopy()
-const { localizeTool } = useDeveloperDirectory()
-const featured = integrations.filter(t => t.category !== 'sdk').map(localizeTool)
+const { home } = useSiteCopy()
+const tools = useHomeTools()
 </script>
 
 <template>
@@ -12,7 +9,7 @@ const featured = integrations.filter(t => t.category !== 'sdk').map(localizeTool
       <SectionHeading id="integrations-title" :copy="home.integrations" />
       <div class="grid grid-cols-1 gap-3 md:grid-cols-3">
         <article
-          v-for="item in featured"
+          v-for="item in tools"
           :key="item.id"
           class="ct-card reveal glass-dark hairline flex flex-col overflow-hidden p-2 transition-[translate,box-shadow] duration-500 ease-smooth hover:-translate-y-1.5 hover:shadow-lift"
         >
@@ -21,11 +18,13 @@ const featured = integrations.filter(t => t.category !== 'sdk').map(localizeTool
             <div class="tool-mark"><img :src="item.logo" alt="" class="ct-brand" ></div>
           </div>
           <div class="flex flex-1 flex-col items-start gap-3 p-5 md:p-6">
-            <p v-if="item.compatibility" class="ct-kicker">{{ item.compatibility }}</p>
             <h3 class="ct-subtitle">{{ item.name }}</h3>
             <p v-if="item.description" class="ct-body mb-2">{{ item.description }}</p>
-            <PublishedLink v-if="hasSetupGuide(item)" :to="integrationPath(item)" class="ct-link mt-auto">{{ $t('guides.viewGuide') }}</PublishedLink>
-            <span v-else class="ct-muted mt-auto text-sm">{{ toolStatuses[item.status] }} {{ $t('guides.pendingShort') }}</span>
+            <PublishedLink v-if="item.guidePath" :to="item.guidePath" class="ct-link mt-auto" :aria-label="$t('guides.viewName', { name: item.name })">{{ $t('guides.viewGuide') }}</PublishedLink>
+            <template v-else>
+              <span class="ct-muted mt-auto text-sm">{{ $t('guides.pendingShort') }}</span>
+              <a class="ct-link" :href="item.websiteUrl" rel="external noopener">{{ item.name }} {{ $t('common.website') }}</a>
+            </template>
           </div>
         </article>
       </div>

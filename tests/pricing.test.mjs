@@ -180,6 +180,11 @@ test('the public model directory and pricing table use the same verified snapsho
   assert.equal(catalogSource.mode, 'live')
   assert.equal(models, catalogSource.models)
   assert.equal(pricing, catalogSource.pricing)
-  assert.ok(models.every(model => model.listingSourceUrl && !model.id.startsWith('sample-')))
+  assert.ok(models.every(model => model.specUrl && !model.id.startsWith('sample-')))
+  for (const model of models.filter(model => !model.listingSourceUrl)) {
+    assert.equal(model.status, 'unknown')
+    assert.equal(model.publish, false)
+    assert.equal(model.apiModelId, undefined)
+  }
   assert.ok(pricing.every(quote => quote.basis !== 'mock' && quote.sourceUrl && quote.checkedAt))
 })

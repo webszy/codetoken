@@ -15,7 +15,7 @@ export const site = {
   logo: '/favicon.svg',
   locale: 'en',
   title: 'CodeToken — AI API Gateway for Coding Tools',
-  description: 'Set up Codex and Cherry Studio with the CodeToken AI API gateway. Find documented GPT and Claude models, explore token costs and configure your coding client.',
+  description: 'Explore coding tools including Codex and Claude Code. Compare GPT and Claude API prices, estimate token costs, and find verified CodeToken setup guides.',
   themeColor: '#05060b',
 } as const
 

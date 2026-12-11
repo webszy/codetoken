@@ -208,4 +208,4 @@ export function readAmount(raw: string, integer = false): number | null {
   return validRate(value) && (!integer || validCount(value)) ? value : null
 }
 
-export const cacheKinds: readonly TokenKind[] = ['cachedInput', 'cacheWrite', 'cacheWrite1h']
+export const cacheKinds: readonly TokenKind[] = tokenKinds.filter(kind => kind !== 'input' && kind !== 'output')

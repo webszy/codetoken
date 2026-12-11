@@ -1,10 +1,9 @@
 <script setup lang="ts">
 import { homeFeatures } from '~/data/home'
 import { site } from '~/data/site'
-import { getIndexableIntegrations } from '~/lib/developer-directory'
 const { home } = useSiteCopy()
 const features = homeFeatures.map(item => ({ ...home.featureCards[item.id], ...item }))
-const integrations = getIndexableIntegrations()
+const tools = useHomeTools()
 </script>
 
 <template>
@@ -33,7 +32,7 @@ const integrations = getIndexableIntegrations()
             </code>
           </div>
           <div v-else-if="item.id === 'integration'" class="feature-art tool-art" aria-hidden="true">
-            <span v-for="tool in integrations" :key="tool.id">
+            <span v-for="tool in tools" :key="tool.id">
               <img :src="tool.logo" alt="" class="ct-brand" >
             </span>
           </div>
@@ -140,6 +139,8 @@ const integrations = getIndexableIntegrations()
 }
 .tool-art {
   flex-direction: row;
+  flex-wrap: wrap;
+  row-gap: 6px;
   align-items: center;
   justify-content: flex-start;
   padding-inline: 8px;

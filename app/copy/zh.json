@@ -2,18 +2,18 @@
   "home": {
     "hero": {
       "eyebrow": "面向 AI 编程工具的 API 网关",
-      "title": "更多 Token，更低成本。",
       "lines": [
-        "更多 Token，",
-        "更低成本。"
+        "更多 Token，更低成本。",
+        "你的 CodeToken 就在这里"
       ],
-      "description": "用一个 CodeToken 网关接入已收录的 GPT 和 Claude 模型。在 Codex 或 Cherry Studio 中配置 API Key，比较模型价格，按实际用量付费。",
+      "description": "用 CodeToken API Key 配置 Codex，比较 GPT 和 Claude 的 API 价格，估算下一次编程任务的费用。",
       "pricing": "查看 API 定价",
       "endpoint": "网关地址",
       "copy": "复制网关地址",
       "copied": "已复制",
       "copyFailed": "请选中并复制网关地址",
-      "clients": "客户端",
+      "clients": "已核验接入",
+      "otherTools": "其他编程工具",
       "gateway": "API 网关",
       "providers": "模型服务商",
       "request": "请求",
@@ -25,11 +25,28 @@
       "providers": "模型服务商",
       "tools": "开发工具"
     },
+    "toolProfiles": {
+      "deepseek-harness": {
+        "name": "DeepSeek Harness",
+        "description": "用 DeepSeek 的开源框架构建智能体，通过插件扩展功能。"
+      },
+      "gemini": {
+        "name": "Gemini",
+        "description": "用 Google 的 AI 助手解释代码片段，或一起排查报错。"
+      },
+      "antigravity": {
+        "name": "反重力",
+        "description": "在 Google Antigravity 中与编程智能体协作，从规划改动到编写和验证代码。"
+      },
+      "hermes-agent": {
+        "name": "Hermes Agent",
+        "description": "在终端中运行 Nous Research 的智能体，在不同任务间复用已有技能。"
+      }
+    },
     "advantage": {
-      "eyebrow": "价格对比",
-      "title": "同一笔预算，",
-      "accent": "能用多少 Token？",
-      "description": "按相同模型和 Token 配比，对比官方 API 与 CodeToken 的费用。"
+      "eyebrow": "OpenAI API · 标准档",
+      "accent": "Token 定价",
+      "description": "以下为每百万 Token 的美元单价。整次请求按输入长度对应的档位计费。"
     },
     "capacityNote": "按相同模型、Token 配比和线性单价估算。实际扣费以 API 平台分组为准。",
     "features": {
@@ -43,8 +60,8 @@
         "description": "根据客户端使用的协议，通过同一网关连接支持的模型。"
       },
       "cost": {
-        "title": "估算 API 成本",
-        "description": "在相同用量下，对照不同模型的渠道费用。"
+        "title": "按上下文比较单价",
+        "description": "对照短、长上下文请求的输入、输出和缓存价格。"
       },
       "billing": {
         "title": "按量计费",
@@ -52,7 +69,7 @@
       },
       "integration": {
         "title": "开发工具接入",
-        "description": "查看经过核验的 Codex 和 Cherry Studio 配置步骤。"
+        "description": "在对应的 CodeToken 接入指南中查找客户端需要的端点和 API Key 设置。"
       },
       "pricing": {
         "title": "透明定价",
@@ -91,9 +108,9 @@
       }
     },
     "integrations": {
-      "eyebrow": "接入指南",
-      "title": "在熟悉的工具中",
-      "accent": "调用模型。"
+      "eyebrow": "工具目录",
+      "title": "选择适合你的",
+      "accent": "编程工具。"
     },
     "calculator": {
       "eyebrow": "费用计算器",
@@ -158,6 +175,14 @@
     "estimateNote": "结果用于预算规划，实际扣费以 API 平台账单为准。"
   },
   "scopeCopy": {
+    "astra-short": {
+      "label": "短上下文 · 输入 ≤272K",
+      "note": "单次请求的输入不超过 272,000 个 Token 时按短上下文标准档计费。"
+    },
+    "astra-long": {
+      "label": "长上下文 · 输入 >272K",
+      "note": "输入超过 272,000 个 Token 时，整次请求按长上下文档计费。"
+    },
     "standard-gpt": {
       "label": "标准档 · 输入 ≤272K",
       "note": "全球标准处理，单次提示最多 272,000 个输入 Token。超过阈值会改变整段会话的档位。OpenAI 区域处理加收 10%，工具另行计费。"
@@ -180,7 +205,9 @@
     "output": "输出",
     "cachedInput": "缓存命中",
     "cacheWrite": "缓存写入（5 分钟）",
-    "cacheWrite1h": "缓存写入（1 小时）"
+    "cacheWrite1h": "缓存写入（1 小时）",
+    "cacheWrite30m": "缓存写入（30 分钟）",
+    "cacheWrite12h": "缓存写入（12 小时）"
   },
   "availabilityText": {
     "available": "已收录，可接入",
@@ -774,7 +801,7 @@
   },
   "homeSeo": {
     "title": "CodeToken — 面向开发者的 AI API 中转站",
-    "description": "通过统一网关在 Codex 和 Cherry Studio 中使用已收录的 GPT 与 Claude 模型，比较 API 定价，估算 Token 预算并查阅接入指南。"
+    "description": "浏览 Codex、Claude Code 等编程工具，比较 GPT 与 Claude 的 API 价格，估算 Token 费用，并查阅 CodeToken 接入指南。"
   },
   "articles": {
     "getting-started": {

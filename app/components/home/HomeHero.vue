@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { site } from '~/data/site'
 import { providers } from '~/data/providers'
-import { getIndexableIntegrations } from '~/lib/developer-directory'
 const { home } = useSiteCopy()
 
 const copy = home.hero
@@ -14,7 +13,11 @@ const feedback = ref('')
 let resetTimer: ReturnType<typeof setTimeout>
 let stopHighlight: (() => void) | undefined
 let mounted = false
-const clients = getIndexableIntegrations()
+const tools = useHomeTools()
+const clientGroups = [
+  { label: copy.clients, tools: tools.filter(tool => tool.guidePath) },
+  { label: copy.otherTools, tools: tools.filter(tool => !tool.guidePath) },
+].filter(group => group.tools.length)
 
 async function copyEndpoint() {
   try {
@@ -105,10 +108,10 @@ onBeforeUnmount(() => {
         <h1
           id="hero-title"
           ref="title"
-          class="relative font-heading text-[42px] leading-[1.08] tracking-[-0.015em] sm:text-[52px] md:text-[60px] xl:text-[68px]"
+          class="relative font-heading text-[min(7.5vw,42px)] leading-[1.08] tracking-[-0.015em] sm:text-[52px] md:text-[60px] xl:text-[68px]"
         >
-          <span class="sr-only">{{ copy.title }}</span>
-          <span v-for="(line, lineIndex) in lines" :key="lineIndex" aria-hidden="true" class="block">
+          <span class="sr-only">{{ copy.lines.join(' ') }}</span>
+          <span v-for="(line, lineIndex) in lines" :key="lineIndex" aria-hidden="true" class="block whitespace-nowrap">
             <span
               v-for="(word, i) in line"
               :key="i"
@@ -149,11 +152,13 @@ onBeforeUnmount(() => {
       <figure class="gateway-flow" :aria-label="copy.diagram">
         <div class="flow-side flow-left">
           <div class="flow-card">
-            <p class="ct-kicker">{{ copy.clients }}</p>
-            <div v-for="client in clients" :key="client.id" class="flow-row">
-              <img :src="client.logo" alt="" class="ct-brand" >
-              {{ client.name }}
-            </div>
+            <template v-for="group in clientGroups" :key="group.label">
+              <p class="ct-kicker">{{ group.label }}</p>
+              <div v-for="tool in group.tools" :key="tool.id" class="flow-row">
+                <img :src="tool.logo" alt="" class="ct-brand shrink-0" >
+                <span class="min-w-0 wrap-anywhere">{{ tool.name }}</span>
+              </div>
+            </template>
           </div>
         </div>
         <div class="flow-core flow-card">

@@ -1,4 +1,4 @@
-export const tokenKinds = ['input', 'output', 'cachedInput', 'cacheWrite', 'cacheWrite1h'] as const
+export const tokenKinds = ['input', 'output', 'cachedInput', 'cacheWrite', 'cacheWrite1h', 'cacheWrite30m', 'cacheWrite12h'] as const
 export type TokenKind = (typeof tokenKinds)[number]
 export type TokenPrices = Partial<Record<TokenKind, number>>
 export type Usage = Record<'input' | 'output', number> & TokenPrices

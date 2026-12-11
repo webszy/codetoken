@@ -1,10 +1,9 @@
 <script setup lang="ts">
 import { providers } from '~/data/providers'
-import { getIndexableIntegrations } from '~/lib/developer-directory'
 const { home } = useSiteCopy()
 const groups = [
   { label: home.clients.providers, items: providers },
-  { label: home.clients.tools, items: getIndexableIntegrations() },
+  { label: home.clients.tools, items: useHomeTools() },
 ]
 </script>
 

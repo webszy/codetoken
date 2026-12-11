@@ -2,9 +2,10 @@ import { getPublishedRoutes } from '../app/lib/publication.ts'
 import { locales, pathLocale } from '../shared/locales.ts'
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { parseDocument } from 'htmlparser2'
+import { DomUtils, parseDocument } from 'htmlparser2'
 import { assertAlternateLinks } from '../scripts/lib/assert-alternate-links.mjs'
 import { getModels, modelPath } from '../app/lib/catalog.ts'
+import { formatUsd } from '../app/lib/format.ts'
 import { site } from '../app/data/site.ts'
 import { providers } from '../app/data/providers.ts'
 import { isStatusSummary } from '../app/lib/status.ts'
@@ -23,6 +24,58 @@ const documentAt = async (path) => {
 const hrefs = (html) =>
   [...html.matchAll(/<a\b[^>]*\bhref="([^"]+)"/g)].map((match) => match[1].replaceAll('&amp;', '&'))
 const mainOf = (html) => html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1] ?? ''
+
+test('both homepages feature the selected coding tools and link to published guides or official sites', async () => {
+  for (const [path, antigravity, guide] of [
+    ['/', 'Google Antigravity', '/integrations/codex'],
+    ['/zh', '反重力', '/zh/integrations/codex'],
+  ]) {
+    const html = await documentAt(path)
+    const document = parseDocument(html)
+    const section = id => DomUtils.getElementById(id, document.children).children
+    const cards = DomUtils.getElementsByTagName('article', section('integrations'))
+    const names = ['Codex', 'Claude Code', 'DeepSeek Harness', 'Gemini', antigravity, 'Hermes Agent']
+    assert.deepEqual(cards.map(card => DomUtils.textContent(DomUtils.getElementsByTagName('h3', card)[0]).trim()), names)
+    for (const id of ['hero', 'clients']) {
+      const text = DomUtils.textContent(section(id))
+      for (const name of names) assert.ok(text.includes(name), `${path} #${id} is missing ${name}`)
+    }
+    const targets = cards.map(card => DomUtils.getElementsByTagName('a', card)[0]?.attribs.href)
+    assert.equal(targets[0], guide)
+    for (const href of targets.slice(1)) assert.match(href, /^https:\/\//)
+    assert.doesNotMatch(mainOf(html), /cherry[- ]?studio/i)
+    const description = DomUtils.findOne(node => node.name === 'meta' && node.attribs.name === 'description', document.children)
+    assert.doesNotMatch(description.attribs.content, /cherry[- ]?studio/i)
+  }
+})
+
+test('both homepages render Astra Standard rates for both context lengths in the pricing advantage section', async () => {
+  for (const [path, locale, pending] of [
+    ['/', 'en', 'Gateway pricing pending'],
+    ['/zh', 'zh-Hans', '渠道价格待确认'],
+  ]) {
+    const document = parseDocument(await documentAt(path))
+    const section = DomUtils.getElementById('advantage', document.children)
+    assert.match(DomUtils.textContent(DomUtils.getElementsByTagName('h2', section)[0]), /GPT-6\.3 Astra/)
+    const [header, ...rows] = DomUtils.getElementsByTagName('tr', section)
+    const cells = row => DomUtils.getChildren(row).filter(node => node.name === 'th' || node.name === 'td').map(node => DomUtils.textContent(node).trim())
+    assert.match(cells(header)[1], /≤272K/)
+    assert.match(cells(header)[2], />272K/)
+    const expected = [
+      ['Uncached input', '未缓存输入', 8, 16],
+      ['Output', '输出', 40, 60],
+      ['Cached input', '缓存命中', 0.4, 0.8],
+      ['Cache write (30 min)', '缓存写入（30 分钟）', 10, 20],
+      ['Cache write (12 hr)', '缓存写入（12 小时）', 20, 40],
+    ]
+    assert.deepEqual(rows.map(cells), expected.map(([en, zh, short, long]) => [
+      path === '/' ? en : zh, formatUsd(short, locale), formatUsd(long, locale),
+    ]))
+    assert.ok(DomUtils.textContent(section).includes(pending))
+    assert.doesNotMatch(DomUtils.textContent(section), /GPT-5\.5|85%|0\.15×/)
+    assert.ok(DomUtils.getElementsByTagName('a', section).some(link => link.attribs.href.startsWith('https://developers.openai.com/api/docs/models/gpt-6.3-astra')))
+  }
+})
 
 test('every public HTTP document serves unique SSR content, canonical and schema with valid internal navigation', async () => {
   const docs = new Map(await Promise.all(routes.map(async (path) => [path, await documentAt(path)])))

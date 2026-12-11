@@ -62,7 +62,8 @@ pnpm preview
 
 ## 公共组件、SSR 和国际化
 
-- `PageHero`、`PageBreadcrumb`、`ProviderLogo`、`ProviderCard` 和 `ModelCard` 共用 NexAgent 的字体、容器、圆角和设计变量。`PricingTable`、`TokenRateTable`、`PricingSummary` 和 `CalculatorWorkspace` 同时服务首页和业务页面。`CatalogFilters`、`AccessGuide`、`CopyBlock`、`CatalogFaq` 支撑动态模板。
+- 首页 `#advantage` 使用 `app/data/verified-catalog.ts` 中 GPT-6.3 Astra 的 OpenAI Standard 价，短、长上下文分别计价，包含 30 分钟和 12 小时缓存写入。2026 年 12 月 12 日核对时，CodeToken 的公开指南尚未收录该模型，渠道价待确认。[OpenAI 模型定价](https://developers.openai.com/api/docs/models/gpt-6.3-astra)
+- `PageHero`、`PageBreadcrumb`、`ProviderLogo`、`ProviderCard` 和 `ModelCard` 共用 NexAgent 的字体、容器、圆角和设计变量。`PricingTable`、`TokenRateTable` 和 `CalculatorWorkspace` 同时服务首页和业务页面，`PricingSummary` 在定价页展示已核验的对比。`CatalogFilters`、`AccessGuide`、`CopyBlock`、`CatalogFaq` 支撑动态模板。
 - 首页保留原有 Hero、Canvas、动效和 Section 顺序。价格页、目录页和详情页直接输出可读正文。表格补充信息可展开，窄屏可在表格内横向滚动。公共品牌资源和许可证位于 `public/assets/brands/`。
 - `app/lib/publication.ts` 汇总静态页面、供应商、发布模型、已核验客户端和已发布文档。预览预渲染中英文首页和详情，Pricing、Models、Integrations、Calculator、Status 在请求时 SSR。索引模式按请求域名输出 HTML。普通内链使用 `PublishedLink` 和 Nuxt i18n，外部 API 平台和官方资料保持原地址。
 - `usePageSeo` 统一生成当前语言的 Title、Description、canonical、hreflang、HTML Lang、Open Graph、Twitter Card 和 JSON-LD。每个页面使用当前语言的面包屑、Organization、WebSite 和页面信息，目录和技术文档补充与正文对应的 ItemList 或 TechArticle。

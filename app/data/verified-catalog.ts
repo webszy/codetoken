@@ -50,7 +50,28 @@ const opus47 = claude('Opus', '4.7')
 const opus46 = claude('Opus', '4.6')
 const sonnet5 = claude('Sonnet', '5')
 
-function officialQuote(model: Model, scopeKey: string, official: TokenPrices): ModelPricing {
+// OpenAI publishes these rates. A CodeToken listing and gateway model ID are still unconfirmed.
+export const homePricingModel = {
+  id: 'openai-gpt-6-3-astra',
+  slug: 'gpt-6-3-astra',
+  providerId: 'openai',
+  name: 'GPT-6.3 Astra',
+  family: 'GPT',
+  specUrl: 'https://developers.openai.com/api/docs/models/gpt-6.3-astra',
+  status: 'unknown',
+  publish: false,
+} satisfies Model
+
+const astraPricing = {
+  checkedAt: '2026-12-12',
+  sourceUrl: homePricingModel.specUrl,
+  notApplicable: ['cacheWrite', 'cacheWrite1h'],
+} as const
+
+function officialQuote(
+  model: Model, scopeKey: string, official: TokenPrices,
+  evidence?: Pick<ModelPricing, 'checkedAt' | 'sourceUrl' | 'notApplicable'>,
+): ModelPricing {
   return {
     id: `${model.id}-${scopeKey}`,
     modelId: model.id,
@@ -61,7 +82,10 @@ function officialQuote(model: Model, scopeKey: string, official: TokenPrices): M
     basis: 'pending',
     checkedAt,
     sourceUrl: model.providerId === 'openai' ? openaiPricing : claudePricing,
-    notApplicable: model.providerId === 'openai' ? ['cacheWrite', 'cacheWrite1h'] : [],
+    notApplicable: model.providerId === 'openai'
+      ? ['cacheWrite', 'cacheWrite1h', 'cacheWrite30m', 'cacheWrite12h']
+      : ['cacheWrite30m', 'cacheWrite12h'],
+    ...evidence,
   }
 }
 
@@ -69,13 +93,13 @@ const opusRates = { input: 5, output: 25, cachedInput: 0.5, cacheWrite: 6.25, ca
 
 export const verifiedCatalog: CatalogSource = {
   mode: 'live',
-  updatedAt: checkedAt,
+  updatedAt: astraPricing.checkedAt,
   providerTerms: {
     openai: { status: 'available', gatewaySourceUrl: listingSourceUrl },
     anthropic: { status: 'available', gatewaySourceUrl: listingSourceUrl },
     deepseek: { status: 'unknown' },
   },
-  models: [gpt55, opus48, gpt54, sonnet5, opus47, opus46],
+  models: [gpt55, opus48, gpt54, sonnet5, opus47, opus46, homePricingModel],
   pricing: [
     {
       ...officialQuote(gpt55, 'standard-gpt', { input: 5, output: 30, cachedInput: 0.5 }),
@@ -97,5 +121,11 @@ export const verifiedCatalog: CatalogSource = {
       cacheWrite: 2.5,
       cacheWrite1h: 4,
     }),
+    officialQuote(homePricingModel, 'astra-short', {
+      input: 8, output: 40, cachedInput: 0.4, cacheWrite30m: 10, cacheWrite12h: 20,
+    }, astraPricing),
+    officialQuote(homePricingModel, 'astra-long', {
+      input: 16, output: 60, cachedInput: 0.8, cacheWrite30m: 20, cacheWrite12h: 40,
+    }, astraPricing),
   ],
 }
