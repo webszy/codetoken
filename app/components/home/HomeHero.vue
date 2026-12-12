@@ -5,7 +5,11 @@ const { home } = useSiteCopy()
 
 const copy = home.hero
 const { locale } = useI18n()
-const lines = copy.lines.map(line => locale.value === 'zh' ? [line] : line.split(' '))
+const lines = copy.lines.map(line => {
+  const words = locale.value === 'zh' ? [line] : line.split(' ')
+  return words.map(word => word.split('**'))
+})
+const headingText = copy.lines.join(' ').replaceAll('**', '')
 const title = ref<HTMLElement>()
 const highlight = ref<HTMLElement>()
 const endpoint = ref<HTMLElement>()
@@ -51,10 +55,12 @@ onMounted(() => {
     const word = words[index]
     if (!word || !box || !heading) return
     const rect = word.getBoundingClientRect()
+    // The word slides in vertically. Anchor its frame to the stationary line.
+    const line = word.closest('.hero-word')!.getBoundingClientRect()
     const bounds = heading.getBoundingClientRect()
-    box.style.transform = `translate(${rect.left - bounds.left - 5}px, ${rect.top - bounds.top}px)`
-    box.style.width = `${rect.width + 10}px`
-    box.style.height = `${rect.height}px`
+    box.style.transform = `translate(${rect.left - bounds.left}px, ${line.top - bounds.top}px)`
+    box.style.width = `${rect.width}px`
+    box.style.height = `${line.height}px`
     box.style.opacity = '1'
   }
   const observer = new ResizeObserver(place)
@@ -110,15 +116,19 @@ onBeforeUnmount(() => {
           ref="title"
           class="relative font-heading text-[min(7.5vw,42px)] leading-[1.08] tracking-[-0.015em] sm:text-[52px] md:text-[60px] xl:text-[68px]"
         >
-          <span class="sr-only">{{ copy.lines.join(' ') }}</span>
+          <span class="sr-only">{{ headingText }}</span>
           <span v-for="(line, lineIndex) in lines" :key="lineIndex" aria-hidden="true" class="block whitespace-nowrap">
             <span
-              v-for="(word, i) in line"
+              v-for="(parts, i) in line"
               :key="i"
               class="hero-word"
-              :data-highlight="i === line.length - 1 ? '' : undefined"
             >
-              <span :style="{ animationDelay: `${(lineIndex + i) * 75}ms` }">{{ word }}</span>
+              <span :style="{ animationDelay: `${(lineIndex + i) * 75}ms` }">
+                <template v-for="(part, partIndex) in parts" :key="partIndex">
+                  <span v-if="partIndex % 2" data-highlight class="inline-block">{{ part }}</span>
+                  <template v-else>{{ part }}</template>
+                </template>
+              </span>
               {{ ' ' }}
             </span>
           </span>

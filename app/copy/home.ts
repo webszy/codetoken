@@ -10,7 +10,7 @@ export interface SectionCopy {
 export const home = {
   hero: {
     eyebrow: 'The API gateway for AI coding',
-    lines: ['More tokens. Less cost.', 'Your CodeToken is Here'],
+    lines: ['More **tokens**. Less **cost**.', 'Your **CodeToken** is Here'],
     description:
       'Set up Codex with a CodeToken key, compare GPT and Claude API rates, and estimate what your next coding task will cost.',
     pricing: 'Explore Pricing',

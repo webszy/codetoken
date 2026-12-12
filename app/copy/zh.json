@@ -3,8 +3,8 @@
     "hero": {
       "eyebrow": "面向 AI 编程工具的 API 网关",
       "lines": [
-        "更多 Token，更低成本。",
-        "你的 CodeToken 就在这里"
+        "更多 **Token**，更低**成本**。",
+        "你的 **CodeToken** 就在这里"
       ],
       "description": "用 CodeToken API Key 配置 Codex，比较 GPT 和 Claude 的 API 价格，估算下一次编程任务的费用。",
       "pricing": "查看 API 定价",

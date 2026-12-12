@@ -36,9 +36,11 @@ test('both homepages feature the selected coding tools and link to published gui
     const cards = DomUtils.getElementsByTagName('article', section('integrations'))
     const names = ['Codex', 'Claude Code', 'DeepSeek Harness', 'Gemini', antigravity, 'Hermes Agent']
     assert.deepEqual(cards.map(card => DomUtils.textContent(DomUtils.getElementsByTagName('h3', card)[0]).trim()), names)
-    for (const id of ['hero', 'clients']) {
-      const text = DomUtils.textContent(section(id))
-      for (const name of names) assert.ok(text.includes(name), `${path} #${id} is missing ${name}`)
+    const hero = DomUtils.textContent(section('hero'))
+    const marquee = DomUtils.textContent(section('clients'))
+    for (const name of names) {
+      assert.ok(hero.includes(name), `${path} #hero is missing ${name}`)
+      assert.equal(marquee.includes(name), name !== 'Gemini', `${path} #clients: ${name}`)
     }
     const targets = cards.map(card => DomUtils.getElementsByTagName('a', card)[0]?.attribs.href)
     assert.equal(targets[0], guide)
@@ -46,6 +48,20 @@ test('both homepages feature the selected coding tools and link to published gui
     assert.doesNotMatch(mainOf(html), /cherry[- ]?studio/i)
     const description = DomUtils.findOne(node => node.name === 'meta' && node.attribs.name === 'description', document.children)
     assert.doesNotMatch(description.attribs.content, /cherry[- ]?studio/i)
+  }
+})
+
+test('the homepage heading highlights three words in reading order in each language', async () => {
+  for (const [path, words, headingText] of [
+    ['/', ['tokens', 'cost', 'CodeToken'], 'More tokens. Less cost. Your CodeToken is Here'],
+    ['/zh', ['Token', '成本', 'CodeToken'], '更多 Token，更低成本。 你的 CodeToken 就在这里'],
+  ]) {
+    const document = parseDocument(await documentAt(path))
+    const heading = DomUtils.getElementById('hero-title', document.children)
+    const highlights = DomUtils.findAll(node => Object.hasOwn(node.attribs, 'data-highlight'), heading.children)
+    assert.deepEqual(highlights.map(node => DomUtils.textContent(node)), words)
+    assert.equal(DomUtils.textContent(DomUtils.findOne(node => node.attribs.class === 'sr-only', heading.children)), headingText)
+    assert.doesNotMatch(DomUtils.textContent(heading), /\*\*/)
   }
 })
 

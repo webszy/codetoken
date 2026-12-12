@@ -3,7 +3,7 @@ import { providers } from '~/data/providers'
 const { home } = useSiteCopy()
 const groups = [
   { label: home.clients.providers, items: providers },
-  { label: home.clients.tools, items: useHomeTools() },
+  { label: home.clients.tools, items: useHomeTools().filter(tool => tool.id !== 'gemini') },
 ]
 </script>
 
