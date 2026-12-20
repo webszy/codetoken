@@ -1,6 +1,6 @@
 ## Create and select a key
 
-In the [API platform]({{platformUrl}}), open the API key manager and select the key for the billing group you intend to use. Keep the full value in the client’s credential field or the imported provider profile. Examples use this placeholder:
+In the [API platform]({{platformUrl}}), open the API key manager and select the key for the billing group you intend to use. Keep the full value in the custom provider’s credential field. Examples use this placeholder:
 
 ```text
 YOUR_API_KEY
@@ -8,7 +8,8 @@ YOUR_API_KEY
 
 ## Put the key in the right place
 
-- **Codex.** Import the key’s provider profile with CC Switch and restart Codex. A previous account login can remain selected. Choose API-key sign-in for the imported provider. [Codex setup](/integrations/codex)
+- **CC Switch in direct mode.** Set `OPENAI_API_KEY` in the [custom Codex provider](/docs/codex-app#codex-cc-switch). For [Claude Code](/docs/claude-code#claude-cc-switch), confirm the authentication field with the platform first.
+- **Magpie.** Save the platform key in provider settings. Keep the local gateway credentials in [Codex App](/docs/codex-app#magpie) or [Claude Code](/docs/claude-code#magpie).
 - **Cherry Studio.** Use the API key field of the OpenAI-format provider you configured. Save it before requesting the model list. [Cherry Studio setup](/integrations/cherry-studio)
 
 ## Check that the key was used

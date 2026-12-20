@@ -35,11 +35,12 @@ pnpm preview
 | 系统状态中心 | `/status` |
 | 文档中心 | `/docs` |
 | 入门与身份验证 | `/docs/getting-started`、`/docs/authentication` |
+| 本地客户端配置 | `/docs/codex-app`、`/docs/claude-code`，分别介绍 CC Switch 和 Magpie |
 | API 地址及模型选择 | `/docs/base-url`、`/docs/supported-models` |
 | 计费与用量 | `/docs/billing/pricing`、`/docs/billing/token-usage` |
 | 请求错误与客户端排错 | `/docs/errors`、`/docs/troubleshooting` |
 
-表中列出全部 27 个英文 URL。每个 URL 都有对应的简体中文版本，中文首页为 `/zh`，其余路径使用 `/zh` 前缀，合计 54 个页面。首页、页头和页脚链接到 `/status`。供应商页和模型页链接到对应状态卡片。Phase 4 的接入指南、端点参考、预选计算器和计费文档继续使用已有路径。
+表中列出全部 29 个英文 URL。每个 URL 都有对应的简体中文版本，中文首页为 `/zh`，其余路径使用 `/zh` 前缀，合计 58 个页面。首页、页头和页脚链接到 `/status`。供应商页和模型页链接到对应状态卡片。Phase 4 的接入指南、端点参考、预选计算器和计费文档继续使用已有路径。
 
 ## 数据来源与核验范围
 
@@ -75,12 +76,12 @@ pnpm preview
 
 | 工具 | 已核验范围 | 仍需资料 |
 | --- | --- | --- |
-| Codex | 平台密钥的 **导入到 CCS** 操作、激活配置、重启和 API-key 登录。指南列出 `gpt-5.5`、`gpt-5.4`。本机 CLI 接受 `exec --model`。 | 导入记录生成的完整 wire URL、网关鉴权头、渠道级 streaming 与 tool calling。 |
+| Codex | 在 CC Switch 或 Magpie 中手动新增自定义 API 供应商，填写密钥、基础地址与模型 ID。指南列出 `gpt-5.5`、`gpt-5.4`。本机 CLI 接受 `exec --model`。 | 各分组的完整 wire URL、网关鉴权头、渠道级 streaming 与 tool calling。 |
 | Cherry Studio | 使用 OpenAI 格式，API Host 填 `https://api.codetoken.cloud`，在本地填密钥、同步可见模型并选择。 | 每把密钥与个别模型的映射依赖平台。目录没有静态绑定 GPT 或 Claude。 |
 | Claude Code | 官网和公开指南列出工具；API 平台首页的终端示意展示了 `/v1/messages`。 | 缺少可复现的 Claude Code 配置、鉴权字段和精确网关模型 ID。目录显示 Unknown，详情返回 404。 |
 | OpenAI SDK 与其他候选 | OpenAI SDK 目录条目标明 Unknown。 | 缺少 SDK 直接请求或其他客户端的独立配置依据。候选页未发布。 |
 
-`site.platformUrl` 管理所有 Get API Key 转化，`site.gatewayOrigin` 表示网关主机，`clientEndpoints` 单独记录导入型配置和实际填写的客户端地址。Codex 官方参考指明 Responses 是其 wire 协议，Cherry Studio 说明 OpenAI 格式聊天默认使用 `/v1/chat/completions`。站内 `/docs/base-url` 记录已核验的客户端行为。独立的 Responses、Chat Completions、Anthropic Messages HTTP 参考仍缺完整的网关请求证据；网关级错误码、限流规则与各模型流式和工具调用能力也待补。[CodeToken 使用指南](https://app.notion.com/p/webszy/CodeToken-38f306e2c52f80a8b056ca46d90111ff) · [Codex 配置](https://developers.openai.com/codex/config-reference/) · [Codex CLI](https://developers.openai.com/codex/noninteractive/) · [Cherry Studio 客户端配置](https://cherryai.com/docs/en/pre-basic/providers/)
+`site.platformUrl` 管理所有 Get API Key 转化，`site.gatewayOrigin` 表示网关主机，`clientEndpoints` 记录自定义 API 的标准路径示例及客户端地址。Codex 的 Responses 基础地址通常含 `/v1`，Claude Code 的 Anthropic 兼容地址使用根地址，专用分组以实际配置为准。Codex 官方参考指明 Responses 是其 wire 协议，Cherry Studio 说明 OpenAI 格式聊天默认使用 `/v1/chat/completions`。站内 `/docs/base-url` 记录已核验的客户端行为。独立的 Responses、Chat Completions、Anthropic Messages HTTP 参考仍缺完整的网关请求证据；网关级错误码、限流规则与各模型流式和工具调用能力也待补。[CodeToken 使用指南](https://app.notion.com/p/webszy/CodeToken-38f306e2c52f80a8b056ca46d90111ff) · [Codex 配置](https://developers.openai.com/codex/config-reference/) · [Codex CLI](https://developers.openai.com/codex/noninteractive/) · [Cherry Studio 客户端配置](https://cherryai.com/docs/en/pre-basic/providers/)
 
 ## 文档与接入指南维护
 
@@ -139,11 +140,11 @@ Node 实际读到了网关和三家厂商。该机的 workerd 能读取网关、
 | 服务商详情 | 3 | 3 | OpenAI、Anthropic、DeepSeek 的实质介绍及已核验接入范围 |
 | 模型详情 | 6 | 6 | 统一模型注册表、来源和本地化正文 |
 | 接入教程 | 2 | 2 | Codex、Cherry Studio 的可复现配置 |
-| 技术文档 | 8 | 8 | 已发布的 Document ID 和 Markdown 正文 |
-| **合计** | **27** | **27** | **54 个独立 URL** |
+| 技术文档 | 10 | 10 | 已发布的 Document ID 和 Markdown 正文 |
+| **合计** | **29** | **29** | **58 个独立 URL** |
 
-- `i18n/locales/{en,zh}.json` 管理带命名空间的界面消息，涵盖交互反馈、筛选、错误和无障碍标签。`app/copy/en.ts` 汇集已有英文编辑资源，`app/copy/zh.json` 保存对应中文资源。每种语言有 **229 个界面消息键和 499 个结构化字符串字段**。后者包括标题、描述、FAQ、步骤和单位。构建检查键、动态参数与发布模型的内容完整性。
-- 文档和接入教程按语言、文章分别生成异步模块。文档搜索仅加载当前语言的索引。中文 Markdown 首行记录所依据英文文件的 `source-sha256`，使用 `{#stable-id}` 保留对等章节锚点。英文修改后先核对译文，再用 `shasum -a 256 content/en/docs/<id>.md` 更新对应标记。构建逐篇校验指纹、章节与可执行代码块。当前两种语言各有 8 篇文档和 2 篇教程。
+- `i18n/locales/{en,zh}.json` 管理带命名空间的界面消息，涵盖交互反馈、筛选、错误和无障碍标签。`app/copy/en.ts` 汇集已有英文编辑资源，`app/copy/zh.json` 保存对应中文资源。每种语言有 **228 个界面消息键和 516 个结构化字符串字段**。后者包括标题、描述、FAQ、步骤和单位。构建检查键、动态参数与发布模型的内容完整性。
+- 文档和接入教程按语言、文章分别生成异步模块。文档搜索仅加载当前语言的索引。中文 Markdown 首行记录所依据英文文件的 `source-sha256`，使用 `{#stable-id}` 保留对等章节锚点。英文修改后先核对译文，再用 `shasum -a 256 content/en/docs/<id>.md` 更新对应标记。构建逐篇校验指纹、章节与可执行代码块。当前两种语言各有 10 篇文档和 2 篇教程。
 - 动态记录支持 `locales: { zh: 'draft' }` 和 `locales: { zh: 'noindex' }`。草稿译文排除在路由、搜索、翻页、语言切换和 hreflang 之外。已发布的 noindex 正文可以访问，但不进入语言替代链接或 sitemap。新内容默认要求完整双语资源，缺失关键内容或文档译文过期将阻止构建。切换器对缺译项显示不可用；已有内链需要指向原文时标注语言。
 - 页面通过 `getAvailableLocales()` 与 `getPublishedRoutes()` 取得实际语言覆盖，`getIndexableRoutes()` 和 `getSitemapEntries()` 决定正式 sitemap。短暂故障与运行指标不影响收录。每个 canonical 指向当前语言的无参数、无尾斜杠 URL。可索引内容在两种页面中互引 `en`、`zh-Hans`，`x-default` 指向同一英文页面。预览 head 中这些绝对地址均属于正式域名，便于上线前验收。
 - `og:url` 与 canonical 一致，OG 区域为 `en_US` 或 `zh_CN`。旧版 `/og-image.png` 展示了未限定工作负载的节省比例和缺少完整渠道验证的请求示例。该地址现在返回由项目现有 CodeToken 标识导出的 512×512 PNG，供两种语言共用。
@@ -214,7 +215,7 @@ pnpm audit:business
 | Chrome | 全部 54 个页面完成 hydration。独立计算器的分享、重置和双向切换通过，首页、定价页、模型页的嵌入计算器也保留输入与金额。文档搜索、翻页、事件筛选、状态缓存复用和移动导航通过。 |
 | 中文布局 | 检查了 1440、1024、768、390、320px 宽度。另在 1440px 和 390px 分别采样中文首页、定价页和端点文档的首屏布局偏移，六次测量的最大值为 0.0006。 |
 
-隔离副本另撤下了一个服务商、一款模型、一篇接入指南和一篇文档的中文译文，并将另一篇中文文档设为 `noindex`。四个缺译 URL 全部返回 404，英文页禁用中文切换，相关目录与文章显示带语言标记的英文原文链接。`noindex` 文档返回 200。该副本的正式 sitemap 从 54 个 URL 减为 49 个。工作区的正式内容仍有完整的 27 对页面。
+隔离副本另撤下了一个服务商、一款模型、一篇接入指南和一篇文档的中文译文，并将另一篇中文文档设为 `noindex`。四个缺译 URL 全部返回 404，英文页禁用中文切换，相关目录与文章显示带语言标记的英文原文链接。`noindex` 文档返回 200。该副本的正式 sitemap 从 54 个 URL 减为 49 个。当时验收的正式内容有完整的 27 对页面。
 
 ### Phase 7 切换前
 

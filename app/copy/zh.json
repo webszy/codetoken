@@ -270,7 +270,7 @@
         },
         {
           "question": "CodeToken 列出的 GPT-5.5 ID 是什么？",
-          "answer": "公开指南使用 gpt-5.5。请在已导入网关配置的 Codex 中选择该 ID。"
+          "answer": "在 Codex 中启用自定义 CodeToken 供应商后，选择密钥有权使用的 gpt-5.5。"
         }
       ]
     },
@@ -401,15 +401,15 @@
       "heading": "OpenAI API 接入与定价",
       "description": "在 Codex 中使用 GPT 生成代码、定位错误和分析实现方案。",
       "overview": "Codex 可以使用 CodeToken 密钥在本地代码仓库工作。选定 GPT 版本后，检查单次提示长度，长提示可能改变整段会话的官方价格。",
-      "access": "CodeToken 指南说明了如何用 CC Switch 导入 Codex 配置，也记录了 Cherry Studio 的 OpenAI 格式配置。",
+      "access": "在 CC Switch 或 Magpie 中为 Codex 添加自定义 API 供应商 CodeToken。使用 Cherry Studio 时，选择兼容 OpenAI 的服务商。",
       "seo": {
         "title": "OpenAI API 中转、GPT 接入与定价 | CodeToken",
-        "description": "了解 Codex 支持的 GPT 版本，比较标准与长上下文价格，并按指南导入 CodeToken 配置。"
+        "description": "了解 Codex 支持的 GPT 版本，比较标准与长上下文价格，并按指南添加自定义 CodeToken 供应商。"
       },
       "faq": [
         {
           "question": "如何在 Codex 中选择 GPT 模型？",
-          "answer": "在 API 平台创建密钥，按接入指南导入 Codex 配置，再选择指南列出的 GPT 请求 ID。"
+          "answer": "在 API 平台创建密钥，为 Codex 添加自定义 CodeToken 供应商，再选择指南列出的 GPT 请求 ID。"
         },
         {
           "question": "提示超过上下文阈值后怎样计费？",
@@ -592,12 +592,12 @@
     {
       "id": "codex",
       "question": "Codex 可以使用 CodeToken 吗？",
-      "answer": "可以。请按 Codex 接入指南导入与密钥对应的配置，再在 CLI 中选择可用模型。"
+      "answer": "可以。在 CC Switch 或 Magpie 中添加自定义 API 供应商 CodeToken，再选择密钥有权使用的模型。"
     },
     {
       "id": "claude-code",
       "question": "Claude Code 可以使用 CodeToken 吗？",
-      "answer": "CodeToken 公开资料提到了 Claude Code。客户端端点、鉴权配置及网关模型 ID 仍待核验，正式接入教程尚未发布。"
+      "answer": "Claude Code 指南介绍了如何在 CC Switch 和 Magpie 中添加自定义 API。请先确认计费分组支持的地址、鉴权方式和模型 ID。"
     },
     {
       "id": "subscription",
@@ -806,7 +806,15 @@
   "articles": {
     "getting-started": {
       "title": "首次使用 CodeToken",
-      "description": "创建平台密钥，选择经过核验的客户端，并用账户用量记录确认首个请求。"
+      "description": "创建 API Key，选择客户端，在平台用量记录中核对首次请求。"
+    },
+    "codex-app": {
+      "title": "配置 Codex App",
+      "description": "在 CC Switch 或 Magpie 中添加自定义 API 供应商 CodeToken，核对桌面端使用的模型和密钥。"
+    },
+    "claude-code": {
+      "title": "配置 Claude Code",
+      "description": "在 CC Switch 或 Magpie 中新增自定义 API，在 Claude Code 的新会话中核对模型。"
     },
     "authentication": {
       "title": "API Key 身份验证",
@@ -814,7 +822,7 @@
     },
     "base-url": {
       "title": "网关地址与客户端端点",
-      "description": "查找 Cherry Studio 应填写的 API 地址，了解 Codex 如何从导入配置获取端点。"
+      "description": "对照 CC Switch、Magpie 的自定义 API 基础地址与 Cherry Studio 的 API 地址。"
     },
     "supported-models": {
       "title": "查找密钥支持的模型",
@@ -839,8 +847,8 @@
   },
   "clients": {
     "codex": {
-      "description": "通过 CC Switch 导入服务商配置，在 Codex CLI 中使用 CodeToken API Key。",
-      "compatibility": "Codex 服务商配置"
+      "description": "在 CC Switch 中新增自定义 API 供应商 CodeToken，用 Codex CLI 验证密钥。",
+      "compatibility": "Codex 自定义供应商"
     },
     "claude-code": {
       "description": "CodeToken 公开资料列出了 Claude Code。可复现的配置仍需要核实专用端点、鉴权设置和网关模型 ID。",

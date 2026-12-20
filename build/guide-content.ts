@@ -41,6 +41,8 @@ for (const [name, grammar] of Object.entries({
 const values: Record<string, string> = {
   platformUrl: site.platformUrl,
   gatewayOrigin: site.gatewayOrigin,
+  codexBaseUrl: clientEndpoints.codex.baseUrl,
+  claudeBaseUrl: clientEndpoints['claude-code'].baseUrl,
   cherryBaseUrl: clientEndpoints['cherry-studio'].baseUrl,
   guideUrl: site.guideUrl,
   ...Object.fromEntries(catalog.filter(row => row.quote?.publishedMix).map(row => [`mixSource:${row.model.id}`, row.quote!.publishedMix!.sourceUrl])),

@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { guides } from '#build/developer-guides'
-import { site } from '~/data/site'
 import { docPath, docSeo } from '~/lib/developer-directory'
 const { docCategories } = useSiteCopy()
 const { formatDate } = useSiteFormat()
@@ -33,7 +32,6 @@ usePageSeo(docSeo(doc, t('docs.seo', { name: doc.title })), crumbs)
         {{ $t('guides.checked') }}
         <time :datetime="doc.updatedAt">{{ formatDate(doc.updatedAt) }}</time>
       </span>
-      <a :href="site.guideUrl" class="ct-link">{{ $t('guides.source') }}</a>
     </div>
     <nav class="doc-pagination" :aria-label="$t('docs.pagination')">
       <PublishedLink v-if="previous" :to="docPath(previous)" rel="prev">

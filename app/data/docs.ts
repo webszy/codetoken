@@ -6,8 +6,22 @@ const en = [
     'getting-started',
     'getting-started',
     'start',
-    'Getting started',
-    'Create a platform key, choose a documented client and verify your first request against your account usage.',
+    'Your first CodeToken request',
+    'Create an API key, choose a client and check your first request in the platform usage log.',
+  ],
+  [
+    'codex-app',
+    'codex-app',
+    'start',
+    'Set up Codex App',
+    'Add CodeToken as a custom API provider in CC Switch or Magpie, then verify the model and key used by Codex App.',
+  ],
+  [
+    'claude-code',
+    'claude-code',
+    'start',
+    'Set up Claude Code',
+    'Set up a custom API in CC Switch or Magpie and check the active model in a new Claude Code session.',
   ],
   [
     'authentication',
@@ -21,7 +35,7 @@ const en = [
     'base-url',
     'reference',
     'Gateway address and client endpoints',
-    'Look up the address to enter in Cherry Studio and how Codex obtains its endpoint from an imported profile.',
+    'Compare the base URLs for custom providers in CC Switch and Magpie with the API address used by Cherry Studio.',
   ],
   [
     'supported-models',
@@ -68,5 +82,7 @@ export const docs: DocPage[] = en.map(([id, slug, category, title, description])
   description,
   status: 'published',
   indexable: true,
-  updatedAt: '2026-12-02',
+  updatedAt: ['getting-started', 'codex-app', 'claude-code', 'authentication', 'base-url', 'supported-models', 'errors', 'troubleshooting'].includes(id)
+    ? '2026-12-20'
+    : '2026-12-02',
 }))

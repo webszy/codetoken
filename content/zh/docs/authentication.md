@@ -1,8 +1,8 @@
-<!-- source-sha256: fb2bee67a7ee70c95cd5e5c4a45d32b2c4b38e41daaf190d36322c6dfca7ed9a -->
+<!-- source-sha256: 7789a976f0c6aaa34a6980342672770428c88886609280436a7bd3466db6c2aa -->
 
 ## 创建并选择密钥 {#create-and-select-a-key}
 
-打开 [API 平台]({{platformUrl}}) 的密钥管理页，选择属于目标计费分组的密钥。将完整密钥保存在客户端的凭证字段或导入的服务商配置中。文档中的占位值为：
+打开 [API 平台]({{platformUrl}}) 的密钥管理页，选择属于目标计费分组的密钥。将完整密钥保存在自定义供应商的密钥字段中。文档中的占位值为：
 
 ```text
 YOUR_API_KEY
@@ -10,7 +10,8 @@ YOUR_API_KEY
 
 ## 将密钥填入对应客户端 {#put-the-key-in-the-right-place}
 
-- **Codex**：使用 CC Switch 导入密钥对应的配置，重启 Codex。如果仍在使用之前登录的账户，请为导入的服务商选择 API Key 登录。[Codex 配置步骤](/integrations/codex)
+- **CC Switch 直连** 在 [Codex 的自定义供应商](/docs/codex-app#codex-cc-switch)中填写 `OPENAI_API_KEY`。[Claude Code](/docs/claude-code#claude-cc-switch) 需要平台单独确认的鉴权字段。
+- **Magpie** 在供应商设置中保存平台密钥。[Codex App](/docs/codex-app#magpie) 和 [Claude Code](/docs/claude-code#magpie) 均保留本地网关凭证。
 - **Cherry Studio**：在已配置的 OpenAI 格式服务商中填写 API Key，保存后再获取模型列表。[Cherry Studio 配置步骤](/integrations/cherry-studio)
 
 ## 核对请求使用的密钥 {#check-that-the-key-was-used}

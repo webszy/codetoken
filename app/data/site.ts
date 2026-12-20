@@ -1,8 +1,9 @@
 const gatewayOrigin = 'https://api.codetoken.cloud'
 
-// Address entered by the user in each documented client. Imported profiles supply their own fields.
+// Standard path examples for custom providers. Channel-specific settings take precedence.
 export const clientEndpoints = {
-  codex: { mode: 'profile' },
+  codex: { mode: 'custom', baseUrl: `${gatewayOrigin}/v1` },
+  'claude-code': { mode: 'custom', baseUrl: gatewayOrigin },
   'cherry-studio': { mode: 'address', baseUrl: gatewayOrigin },
 } as const
 

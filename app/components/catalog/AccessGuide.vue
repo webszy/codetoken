@@ -6,8 +6,7 @@ import type { Model, Provider } from '~/types/catalog'
 const { providerText } = useSiteCopy()
 const props = defineProps<{ provider: Provider; model?: Model }>()
 const tools = computed(() => integrations.filter(t => hasSetupGuide(t) && (props.model ? t.supportedModelIds.includes(props.model.id) : t.supportedProviderIds.includes(props.provider.id))))
-// Use the documented client's imported profile. Its wire path and auth header
-// are managed by the client, so a raw HTTP example would be speculative.
+// The active custom provider supplies the endpoint and credentials.
 const command = computed(() =>
   props.model && tools.value.some(t => t.id === 'codex') &&
   gatewayAvailability(props.model, props.provider) === 'available' &&
@@ -25,7 +24,7 @@ const command = computed(() =>
       <ol class="guide-steps">
         <li>{{ $t('guides.createKey') }}</li>
         <li>
-          {{ $t('guides.importKey') }}
+          {{ $t('guides.configureKey') }}
           <code>YOUR_API_KEY</code>
           {{ $t('guides.replaceKey') }}
         </li>

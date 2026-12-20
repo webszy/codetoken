@@ -132,10 +132,34 @@ test('publication and indexability are separate, and only published local guides
   assert.ok(library['docs/troubleshooting'].searchText.includes('empty model list'))
 })
 
-test('endpoint configuration distinguishes dashboard, gateway origin, imported profile and exact Cherry host', () => {
+test('custom API guides use protocol-specific base URLs and manual provider setup in both languages', () => {
+  assert.deepEqual(clientEndpoints.codex, { mode: 'custom', baseUrl: site.gatewayOrigin + '/v1' })
+  assert.deepEqual(clientEndpoints['claude-code'], { mode: 'custom', baseUrl: site.gatewayOrigin })
+  const chinese = loadGuideLibrary(fileURLToPath(new URL('../content/zh/', import.meta.url)))
+  for (const guides of [library, chinese]) {
+    const codex = guides['docs/codex-app']
+    const claude = guides['docs/claude-code']
+    for (const guide of [codex, claude]) {
+      assert.match(guide.searchText, /cc switch/)
+      assert.match(guide.searchText, /magpie/)
+      assert.match(guide.searchText, /custom|自定义/)
+      assert.doesNotMatch(guide.searchText, /\bimport\b|导入/i)
+    }
+    const snippet = (guide, language) => guide.blocks.find(b => b.kind === 'code' && b.language === language).text
+    assert.equal(JSON.parse(snippet(codex, 'json')).OPENAI_API_KEY, 'YOUR_API_KEY')
+    const toml = snippet(codex, 'toml')
+    assert.ok(toml.includes(`base_url = "${clientEndpoints.codex.baseUrl}"`))
+    assert.match(toml, /wire_api = "responses"/)
+    const { env } = JSON.parse(snippet(claude, 'json'))
+    assert.equal(env.ANTHROPIC_BASE_URL, clientEndpoints['claude-code'].baseUrl)
+    assert.equal(env.ANTHROPIC_AUTH_TOKEN, 'YOUR_API_KEY')
+    assert.equal(env.ANTHROPIC_API_KEY, undefined)
+  }
+})
+
+test('client examples use the platform URL, exact Cherry host and placeholder key', () => {
   assert.equal(site.platformUrl, 'https://api.codetoken.cloud')
   assert.equal(new URL(site.gatewayOrigin).origin, site.gatewayOrigin)
-  assert.deepEqual(clientEndpoints.codex, { mode: 'profile' })
   assert.equal(clientEndpoints['cherry-studio'].baseUrl, 'https://api.codetoken.cloud')
   assert.deepEqual(
     library['integrations/cherry-studio'].blocks.filter((b) => b.kind === 'code').map((b) => b.text),

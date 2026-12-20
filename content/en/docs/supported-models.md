@@ -10,7 +10,7 @@ Use the **API model ID** on a model page when one is documented. For example, th
 {{model:openai-gpt-5-5}}
 ```
 
-For an imported Codex profile, select a [confirmed Codex model](/integrations/codex#compatible-models). In Cherry Studio, choose an entry returned by **Get models** for your key.
+For a custom Codex provider, select a [confirmed Codex model](/integrations/codex#compatible-models). In Cherry Studio, choose an entry returned by **Get models** for your key.
 
 ## When an ID is missing
 

@@ -61,7 +61,7 @@ export const providerText: Record<ProviderId, ProviderText> = {
     overview:
       'Codex can use a CodeToken key to work with a repository. Choose a GPT version first, then check the input length of your requests. Longer prompts can change the official price of the entire session.',
     access:
-      'The CodeToken guide covers importing a Codex profile through CC Switch. It also documents the OpenAI-compatible client format in Cherry Studio.',
+      'In CC Switch or Magpie, add CodeToken as a custom API provider for Codex. In Cherry Studio, choose an OpenAI-compatible provider.',
     seo: {
       title: 'OpenAI API Pricing & Models | CodeToken',
       description:
@@ -71,7 +71,7 @@ export const providerText: Record<ProviderId, ProviderText> = {
       {
         question: 'How do I select a GPT model in Codex?',
         answer:
-          'Create a key on the API platform, import its Codex configuration as described in the setup guide, then select one of the listed GPT model IDs.',
+          'Create a platform key, set up a custom CodeToken provider and choose a GPT model ID enabled for your key.',
       },
       {
         question: 'What changes when a GPT prompt crosses the context threshold?',

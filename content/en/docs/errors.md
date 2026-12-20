@@ -4,7 +4,7 @@ Use the symptom shown by your client to choose a first check. The public guide d
 
 | Symptom | First check |
 | --- | --- |
-| Authentication fails | Re-enter the full key in the local client and verify the active profile. See [authentication](/docs/authentication). |
+| Authentication fails | Check the credential and active provider in the tool that manages your key. See [authentication](/docs/authentication). |
 | Insufficient balance | Inspect the account balance and billing group in the API platform. |
 | Model unavailable | Check the exact model ID and the models permitted for the key. See [model access](/docs/supported-models). |
 | Connection fails | Check network access and the [address expected by the client](/docs/base-url). |
@@ -15,4 +15,4 @@ Save or enable the configuration and restart the client when required by its gui
 
 ## Contact support
 
-If the issue persists, record the client, selected model, request time and error text. Remove credentials from screenshots and logs. Contact the support channel listed in the [CodeToken public guide (Chinese)]({{guideUrl}}).
+When contacting support, include the client, selected model, request time and error text. Remove keys and other credentials from screenshots and logs first.

@@ -33,13 +33,13 @@ export const faqItems = [
     id: 'codex',
     question: 'Can I use CodeToken with Codex?',
     answer:
-      'Yes. The CodeToken setup guide covers the Codex client and CLI. Follow its endpoint and key settings for your client.',
+      'Yes. Add CodeToken as a custom API provider in CC Switch or Magpie and choose a model available to your key.',
   },
   {
     id: 'claude-code',
     question: 'Can I use CodeToken with Claude Code?',
     answer:
-      'CodeToken lists Claude Code. Its client-specific endpoint, authentication settings and exact model IDs still need verification before we can publish a setup guide.',
+      'The Claude Code guide covers custom API setup in CC Switch and Magpie. Check the endpoint, authentication method and model ID for your billing group first.',
   },
   {
     id: 'subscription',

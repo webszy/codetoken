@@ -1,4 +1,4 @@
-<!-- source-sha256: 461b3954744e19c137840d1393d818aca85ec0efb6563b4d9f4221b25509d191 -->
+<!-- source-sha256: 7f658fc443119c5b9b59f4aad7cf89e1842c504044f9d77714199118aa4f3d7f -->
 
 ## 查找密钥有权调用的模型 {#find-a-model-for-your-key}
 
@@ -12,7 +12,7 @@
 {{model:openai-gpt-5-5}}
 ```
 
-在导入的 Codex 配置中，选择[已核验的 Codex 模型](/integrations/codex#compatible-models)。在 Cherry Studio 中，选择“获取模型”操作为当前密钥返回的条目。
+在 Codex 的自定义供应商配置中，选择[已核验的 Codex 模型](/integrations/codex#compatible-models)。在 Cherry Studio 中，选择“获取模型”操作为当前密钥返回的条目。
 
 ## 缺少模型 ID 时怎么办 {#when-an-id-is-missing}
 
