@@ -82,7 +82,11 @@ test('only verified complete clients get setup pages, with explicit model and pr
     ['codex'],
   )
   assert.equal(filterIntegrations('', '', 'anthropic', 'supported').length, 0)
-  assert.ok(filterIntegrations('', '', '', 'unknown').some((t) => t.id === 'claude-code'))
+  assert.deepEqual(integrations.map(t => t.id), ['codex', 'claude-code', 'cherry-studio'])
+  assert.deepEqual(filterIntegrations('SDK', '', '', ''), [])
+  assert.equal(filterIntegrations('Codex App', '', '', '')[0].setupDocId, 'codex-app')
+  assert.equal(filterIntegrations('Codex CLI', '', '', '')[0].guideId, 'codex')
+  assert.equal(filterIntegrations('Claude', '', '', 'documented')[0].setupDocId, 'claude-code')
   const invalid = (edit, pattern) => {
     const tools = structuredClone(integrations)
     const articles = structuredClone(docs)
@@ -104,6 +108,12 @@ test('only verified complete clients get setup pages, with explicit model and pr
   invalid((_, a) => {
     a.find((d) => d.id === 'authentication').status = 'draft'
   }, /Unpublished/)
+  invalid((t) => {
+    t[1].setupDocId = 'missing'
+  }, /Unpublished setup/)
+  invalid((_, a) => {
+    a.find(d => d.id === 'codex-app').status = 'draft'
+  }, /Unpublished setup/)
   invalid((t) => {
     t[0].guideId = undefined
   }, /verified/)

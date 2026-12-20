@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { DomUtils, parseDocument } from 'htmlparser2'
 import { assertAlternateLinks } from '../scripts/lib/assert-alternate-links.mjs'
-import { getModels, modelPath } from '../app/lib/catalog.ts'
+import { getModels, getModelPricing, modelPath } from '../app/lib/catalog.ts'
 import { formatUsd } from '../app/lib/format.ts'
 import { site } from '../app/data/site.ts'
 import { providers } from '../app/data/providers.ts'
@@ -26,9 +26,9 @@ const hrefs = (html) =>
 const mainOf = (html) => html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1] ?? ''
 
 test('both homepages feature the selected coding tools and link to published guides or official sites', async () => {
-  for (const [path, antigravity, guide] of [
-    ['/', 'Google Antigravity', '/integrations/codex'],
-    ['/zh', '反重力', '/zh/integrations/codex'],
+  for (const [path, antigravity, prefix] of [
+    ['/', 'Google Antigravity', ''],
+    ['/zh', '反重力', '/zh'],
   ]) {
     const html = await documentAt(path)
     const document = parseDocument(html)
@@ -43,8 +43,10 @@ test('both homepages feature the selected coding tools and link to published gui
       assert.equal(marquee.includes(name), name !== 'Gemini', `${path} #clients: ${name}`)
     }
     const targets = cards.map(card => DomUtils.getElementsByTagName('a', card)[0]?.attribs.href)
-    assert.equal(targets[0], guide)
-    for (const href of targets.slice(1)) assert.match(href, /^https:\/\//)
+    assert.equal(targets[0], prefix + '/docs/codex-app')
+    assert.equal(targets[1], prefix + '/docs/claude-code')
+    assert.ok(DomUtils.getElementsByTagName('a', cards[0]).some(a => a.attribs.href === prefix + '/integrations/codex'))
+    for (const href of targets.slice(2)) assert.match(href, /^https:\/\//)
     assert.doesNotMatch(mainOf(html), /cherry[- ]?studio/i)
     const description = DomUtils.findOne(node => node.name === 'meta' && node.attribs.name === 'description', document.children)
     assert.doesNotMatch(description.attribs.content, /cherry[- ]?studio/i)
@@ -129,16 +131,42 @@ test('every public HTTP document serves unique SSR content, canonical and schema
   }
   for (const set of [titles, descriptions]) assert.equal(set.size, routes.length)
   for (const m of getModels()) assert.ok(mainOf(docs.get(modelPath(m))).includes(`${m.name} pricing`))
+  for (const prefix of ['', '/zh']) {
+    const directory = hrefs(mainOf(docs.get(prefix + '/models')))
+    for (const model of getModels().filter(m => m.release)) {
+      const path = prefix + modelPath(model)
+      assert.ok(directory.includes(path), path)
+      const detail = mainOf(docs.get(path))
+      assert.ok(detail.includes(`datetime="${model.release.date}"`), path)
+      assert.ok(detail.includes(model.release.nativeId), path)
+      assert.ok(!detail.includes('codex exec --model'), path)
+      assert.ok(!detail.includes('API 接入</h1>'), path)
+      if (model.family === 'GPT-Live' || model.family === 'GPT-Image') {
+        const rates = DomUtils.getElementById('rates', parseDocument(detail).children)
+        const prices = DomUtils.getElementsByTagName('dd', rates.children).map(n => DomUtils.textContent(n))
+        const media = getModelPricing(model.id)[0].media
+        const expected = Object.values(media).filter(v => typeof v === 'number')
+        assert.deepEqual(prices.sort(), expected.map(v => formatUsd(v, prefix ? 'zh-Hans' : 'en')).sort(), path)
+      }
+      assert.ok(hrefs(detail).includes(model.release.sourceUrl), path)
+      assert.ok(hrefs(detail).includes(model.specUrl), path)
+      assert.equal(detail.includes('id="calculator"'), !['GPT-Live', 'GPT-Image'].includes(model.family), path)
+      assert.ok(!hrefs(detail).includes(site.guideUrl), path)
+    }
+  }
   assert.match(mainOf(docs.get('/models/gpt-5-5')), /\$45\.00/)
   assert.match(mainOf(docs.get('/models/claude-opus-4-8')), /Cache write \(1 hr\)/)
 })
 
 test('filtered requests have matching SSR rows, an unfiltered canonical and a useful empty state', async () => {
+  const available = mainOf(await documentAt('/models?availability=available'))
+  const listed = hrefs(available).filter(h => h.startsWith('/models/'))
+  assert.deepEqual(new Set(listed), new Set(getModels().filter(m => m.listingSourceUrl).map(modelPath)))
   const models = await documentAt('/models?provider=anthropic&q=sonnet')
   assert.match(models, /rel="canonical" href="https:\/\/codetoken\.cloud\/models"/)
   assert.deepEqual(
     [...new Set(hrefs(mainOf(models)).filter((h) => h.startsWith('/models/')))],
-    ['/models/claude-sonnet-5'],
+    ['/models/claude-sonnet-5-5', '/models/claude-sonnet-5'],
   )
   const prices = await documentAt('/pricing?provider=openai&sort=official-output-desc')
   assert.match(prices, /rel="canonical" href="https:\/\/codetoken\.cloud\/pricing"/)
@@ -174,9 +202,34 @@ test('previews withhold the sitemap and block crawling', async () => {
   assert.match(await documentAt('/robots.txt'), /Disallow: \//)
 })
 
+test('integration cards link to localized Docs and keep the CLI guide separate', async () => {
+  for (const prefix of ['', '/zh']) {
+    const path = prefix + '/integrations'
+    const directory = mainOf(await documentAt(path))
+    assert.doesNotMatch(directory, /OpenAI SDK|openai-sdk|value="sdk"/i)
+    const cards = DomUtils.getElementsByTagName('article', parseDocument(directory).children)
+    assert.equal(cards.length, 3)
+    const links = cards.map(card => DomUtils.getElementsByTagName('a', card).map(a => a.attribs.href))
+    assert.deepEqual(links, [
+      [prefix + '/docs/codex-app', prefix + '/integrations/codex'],
+      [prefix + '/docs/claude-code'],
+      [prefix + '/integrations/cherry-studio'],
+    ])
+    for (const i of [0, 1]) {
+      const doc = parseDocument(mainOf(await documentAt(links[i][0])))
+      const title = DomUtils.textContent(DomUtils.getElementsByTagName('h1', doc.children)[0])
+      assert.ok(DomUtils.textContent(cards[i]).includes(title))
+      assert.match(DomUtils.textContent(cards[i]), /CC Switch.*Magpie/)
+    }
+    const documented = mainOf(await documentAt(path + '?status=documented'))
+    assert.ok(hrefs(documented).includes(prefix + '/docs/claude-code'))
+    assert.ok(!hrefs(documented).includes(prefix + '/docs/codex-app'))
+  }
+})
+
 test('developer pages deliver their guides, code, TOC, client-specific relationships and pagination in the first HTML', async () => {
   const directory = mainOf(await documentAt('/integrations?status=supported'))
-  assert.ok(directory.includes('Codex') && !directory.includes('Claude Code'))
+  assert.ok(hrefs(directory).includes('/docs/codex-app') && !hrefs(directory).includes('/docs/claude-code'))
   assert.ok(!hrefs(directory).includes('/integrations/claude-code'))
   for (const slug of ['codex', 'cherry-studio']) {
     const doc = mainOf(await documentAt(`/integrations/${slug}`))
@@ -226,7 +279,17 @@ test('status page SSR exposes distinct layers, fixed SEO, source links and the c
   assert.ok(html.includes(`<title>${statusSeo.title.replaceAll('&', '&amp;')}</title>`) || html.includes(`<title>${statusSeo.title}</title>`))
   assert.ok(html.includes(statusSeo.description))
   const main = mainOf(html)
-  for (const key of ['title','performance','trends','providers','availability','active','history','information','access','official','refresh']) assert.ok(main.includes(statusCopy[key]), key)
+  for (const key of ['title','trends','providers','availability','active','history','information','access','official','refresh']) assert.ok(main.includes(statusCopy[key]), key)
+  for (const [prefix, label] of [['', statusCopy.inDevelopment], ['/zh', '开发中']]) {
+    const page = prefix ? mainOf(await documentAt('/zh/status')) : main
+    assert.doesNotMatch(page, /feed-data\.js|metric-grid|Gateway Performance|网关性能/)
+    assert.equal(page.match(/data-state="development"/g)?.length, providers.length + 4)
+    assert.ok(page.includes(label))
+    for (const path of ['', '/providers/openai', '/models/gpt-5-4']) {
+      const body = mainOf(await documentAt(prefix + path || '/'))
+      assert.ok(body.includes('data-state="development"') && body.includes(label), prefix + path)
+    }
+  }
   for (const p of providers) {
     assert.ok(main.includes(`id="${p.slug}"`))
     assert.ok(hrefs(main).includes(p.officialStatusUrl))
@@ -252,4 +315,6 @@ test('anonymous same-origin summary is versioned, cacheable, bounded and ignores
   assert.deepEqual(data.providers.map(p => p.providerId), providers.map(p => p.id))
   assert.ok(data.providers.every(p => p.access.status === 'unknown'))
   assert.equal(data.gateway.status, 'unknown')
+  assert.deepEqual(data.gateway.metrics, [])
+  assert.equal(data.gateway.source.url, null)
 })

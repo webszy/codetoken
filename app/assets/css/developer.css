@@ -38,6 +38,9 @@
 .availability[data-status='supported']::before {
   background: var(--success);
 }
+.availability[data-status='documented']::before {
+  background: var(--sky);
+}
 .availability[data-status='experimental']::before {
   background: var(--warning);
 }

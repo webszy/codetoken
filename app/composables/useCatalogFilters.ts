@@ -8,7 +8,7 @@ export function useCatalogFilters(kind: 'pricing' | 'models') {
   const defaults: CatalogFilters = {
     q: '',
     provider: 'all',
-    availability: kind === 'models' ? 'available' : 'all',
+    availability: 'all',
     capability: 'all',
     sort: 'catalog',
   }

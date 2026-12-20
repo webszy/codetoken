@@ -25,7 +25,7 @@ export const docSeo = (doc: DocPage, title = `${doc.title} · CodeToken Docs`) =
 export function filterIntegrations(q: string, category: string, provider: string, status: string) {
   return integrations.filter(
     (t) =>
-      t.name.toLowerCase().includes(q.trim().toLowerCase()) &&
+      [t.name, t.guideName, t.setupDocId?.replaceAll('-', ' ')].some(name => name?.toLowerCase().includes(q.trim().toLowerCase())) &&
       (!category || t.category === category) &&
       (!provider || t.supportedProviderIds.some((id) => id === provider)) &&
       (!status || t.status === status),
@@ -67,6 +67,8 @@ export function validateDeveloperDirectory(
       throw new Error(`Invalid client compatibility for ${t.id}`)
     if (hasSetupGuide(t) && t.supportedModelIds.some((id) => !models.find((m) => m.id === id)?.apiModelId))
       throw new Error(`Missing gateway model ID for ${t.id}`)
+    if ((t.status === 'documented' || t.setupDocId) && !published.some(d => d.id === t.setupDocId))
+      throw new Error(`Unpublished setup document for ${t.id}`)
     if (t.relatedDocIds.some((id) => !published.some((d) => d.id === id)))
       throw new Error(`Unpublished related document for ${t.id}`)
     if (t.guideId || t.indexable || t.status === 'supported') {

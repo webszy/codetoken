@@ -3,7 +3,7 @@ import type { ComponentStatus, Freshness, IncidentFeed, ProviderAccess, Provider
 
 export const statusPolicy = {
   refreshMs: 60_000,
-  gateway: { ttlMs: 45_000, staleMs: 900_000, maxAgeMs: 3_600_000 },
+  gateway: { enabled: false, ttlMs: 45_000, staleMs: 900_000, maxAgeMs: 3_600_000 },
   official: { ttlMs: 300_000, staleMs: 900_000, maxAgeMs: 3_600_000 },
   timeoutMs: 4500,
   edgeSeconds: 30,

@@ -21,7 +21,7 @@ export const faqItems = [
     id: 'models',
     question: 'Which AI models are supported?',
     answer:
-      'The model catalog lists the GPT and Claude releases named in the CodeToken guide. Check the API platform for the models available to your key.',
+      'Filter the model catalog by gateway availability to see documented GPT and Claude versions. Check the API platform for the exact models available to your key.',
   },
   {
     id: 'key',
@@ -56,6 +56,6 @@ export const faqItems = [
     id: 'availability',
     question: 'Where can I check service availability?',
     answer:
-      'System Status shows gateway telemetry, access through CodeToken and official API component reports. Unknown means the source has yet to confirm the service state.',
+      'System Status shows official API reports and incidents from each provider. Monitoring for requests through CodeToken is in development.',
   },
 ] as const

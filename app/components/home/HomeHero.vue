@@ -19,8 +19,8 @@ let stopHighlight: (() => void) | undefined
 let mounted = false
 const tools = useHomeTools()
 const clientGroups = [
-  { label: copy.clients, tools: tools.filter(tool => tool.guidePath) },
-  { label: copy.otherTools, tools: tools.filter(tool => !tool.guidePath) },
+  { label: copy.clients, tools: tools.filter(tool => tool.guides.length) },
+  { label: copy.otherTools, tools: tools.filter(tool => !tool.guides.length) },
 ].filter(group => group.tools.length)
 
 async function copyEndpoint() {

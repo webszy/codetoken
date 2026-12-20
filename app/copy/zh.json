@@ -12,7 +12,7 @@
       "copy": "复制网关地址",
       "copied": "已复制",
       "copyFailed": "请选中并复制网关地址",
-      "clients": "已核验接入",
+      "clients": "接入教程",
       "otherTools": "其他编程工具",
       "gateway": "API 网关",
       "providers": "模型服务商",
@@ -77,7 +77,7 @@
       },
       "status": {
         "title": "服务状态",
-        "description": "分别查看 CodeToken 网关和上游 API 的状态。"
+        "description": "查看 AI 服务商公布的 API 状态和故障事件。"
       }
     },
     "models": {
@@ -198,6 +198,22 @@
     "standard": {
       "label": "标准文本",
       "note": "文本 Token 按线性单价计算，可合计同档位的多次请求。工具费及其他档位另计。"
+    },
+    "haiku-short": {
+      "label": "标准档 · 输入 ≤100K",
+      "note": "全球 Claude API 价格，单次提示不超过 100,000 个 Token。"
+    },
+    "haiku-long": {
+      "label": "长上下文 · 输入 >100K",
+      "note": "单次提示超过 100,000 个 Token 时，输入和输出均按较高档计价。"
+    },
+    "live": {
+      "label": "官方价 · 美元 / 分钟",
+      "note": "按秒计费。支持视频的型号按视频档计费时已包含音频。后端模型和工具费用另计。"
+    },
+    "image": {
+      "label": "官方价 · 美元 / 百万 Token",
+      "note": "图像生成与编辑的标准价格，文本与图像 Token 分开计费。"
     }
   },
   "tokenLabels": {
@@ -250,7 +266,11 @@
     "tools": "工具调用",
     "streaming": "流式输出",
     "vision": "图像输入",
-    "structured-output": "结构化输出"
+    "structured-output": "结构化输出",
+    "image-generation": "图像生成",
+    "voice": "语音对话",
+    "audio-input": "音频输入",
+    "video-input": "实时视频输入"
   },
   "modelText": {
     "openai-gpt-5-5": {
@@ -362,6 +382,312 @@
           "answer": "Sonnet 5 有独立的输入、输出和缓存价格。请选择 Sonnet 模型，并在 API 平台确认密钥所属分组。"
         }
       ]
+    },
+    "openai-gpt-6-3-astra": {
+      "description": "GPT-6.3 Astra 可以对照录屏和源码分析问题，提出修改方案，并根据测试失败的结果继续调整。",
+      "seo": {
+        "title": "GPT-6.3 Astra API 价格与规格 | CodeToken",
+        "description": "对比 GPT-6.3 Astra 短、长上下文 API 单价与缓存写入费率，了解音频输入和视频分析方式。"
+      },
+      "uses": [
+        "对照设计说明和操作录屏，定位界面回归问题。",
+        "将跨文件改动拆分成多个阶段，为每轮测试设定检查点。"
+      ],
+      "faq": [
+        {
+          "question": "Astra 如何处理视频？",
+          "answer": "OpenAI 的 Responses API 提供视频理解工具，可选取录屏中的片段分析，也支持直接输入音频。估算文本费用时，工具费用需要另行核对。"
+        }
+      ]
+    },
+    "openai-gpt-6-2-astra": {
+      "description": "GPT-6.2 Astra 可结合项目代码、说明文档和界面截图，分析需要多步验证的软件改动。",
+      "seo": {
+        "title": "GPT-6.2 Astra API 价格与规格 | CodeToken",
+        "description": "查看 GPT-6.2 Astra 的上下文限制和标准定价，估算代码修改、文档分析和重复输入的费用。"
+      },
+      "uses": [
+        "对照规格说明和测试集，追查结果偏差。",
+        "比较布局变更前后的截图，检查视觉差异。"
+      ],
+      "faq": [
+        {
+          "question": "这个版本可以关闭推理吗？",
+          "answer": "GPT-6.2 Astra 不接受 none 推理档位。沿用旧客户端配置前，请检查原来的推理设置。"
+        }
+      ]
+    },
+    "openai-gpt-6-2-sol": {
+      "description": "GPT-6.2 Sol 适合日常编程和智能体任务，能结合截图、文本和工具返回结果处理问题。",
+      "seo": {
+        "title": "GPT-6.2 Sol API 价格与规格 | CodeToken",
+        "description": "了解 GPT-6.2 Sol 的工具调用支持、API 单价与缓存费用，为日常开发任务估算成本。"
+      },
+      "uses": [
+        "根据缺陷报告和截图编写回归测试。",
+        "汇总多个构建任务的结果。"
+      ],
+      "faq": [
+        {
+          "question": "哪个接口支持工具调用？",
+          "answer": "OpenAI 通过 Responses API 提供工具调用。从 Chat Completions 迁移工作流前，请核对客户端的协议支持。"
+        }
+      ]
+    },
+    "openai-gpt-6-1-terra": {
+      "description": "GPT-6.1 Terra 能从截图、产品照片和图纸中识别细节，并将视觉信息整理成操作说明。",
+      "seo": {
+        "title": "GPT-6.1 Terra API 价格与规格 | CodeToken",
+        "description": "查看 GPT-6.1 Terra 在图片识别、界面理解和文本写作中的 API 价格与输入限制。"
+      },
+      "uses": [
+        "将商品照片与目录描述逐一匹配。",
+        "根据一组操作截图编写帮助文章。"
+      ],
+      "faq": [
+        {
+          "question": "Terra 能直接返回编辑后的图片吗？",
+          "answer": "原生模型接受图片输入，输出文本。如果需要修改后的图片文件，请选择图像编辑模型。"
+        }
+      ]
+    },
+    "openai-gpt-6-1-sol": {
+      "description": "GPT-6.1 Sol 可以结合代码、桌面截图与项目文档，处理多步骤开发任务。",
+      "seo": {
+        "title": "GPT-6.1 Sol API 价格与规格 | CodeToken",
+        "description": "查询 GPT-6.1 Sol 的 API 规格与缓存价格，了解依赖升级和代码评审场景。"
+      },
+      "uses": [
+        "升级依赖库前整理受影响的模块。",
+        "根据预期效果截图检查代码补丁。"
+      ],
+      "faq": [
+        {
+          "question": "API 与应用的上下文限制相同吗？",
+          "answer": "本页列出 OpenAI API 规格。Codex 和 ChatGPT 的订阅使用场景可能采用不同的默认窗口。"
+        }
+      ]
+    },
+    "openai-gpt-6-sol": {
+      "description": "GPT-6 Sol 是 Sol 系列初版，适合编程和多步骤智能体任务。它的缓存读取单价与后续 Sol 版本不同。",
+      "seo": {
+        "title": "GPT-6 Sol API 价格与规格 | CodeToken",
+        "description": "核对初版 GPT-6 Sol 的上下文和缓存读取价格，评估编程助手迁移到新版 Sol 的成本。"
+      },
+      "uses": [
+        "维护使用初版 Sol 的构建助手。",
+        "升级前比较多次复用项目指令的成本。"
+      ],
+      "faq": [
+        {
+          "question": "重复提示应参考哪一项费用？",
+          "answer": "实际命中缓存的部分按缓存读取单价估算。比较不同 Sol 版本时，请对照各自的缓存读取价格。"
+        }
+      ]
+    },
+    "openai-gpt-6-luna": {
+      "description": "GPT-6 Luna 适合批量处理目标明确的小任务，例如记录分类和字段提取。",
+      "seo": {
+        "title": "GPT-6 Luna API 价格与规格 | CodeToken",
+        "description": "按 GPT-6 Luna 标准 API 费率，估算大量分类、路由和字段提取请求的成本。"
+      },
+      "uses": [
+        "按问题内容分配客服工单。",
+        "从缺陷报告中提取版本号和受影响的平台。"
+      ],
+      "faq": [
+        {
+          "question": "怎样估算大量短任务的成本？",
+          "answer": "按每次请求的长度选择档位，分别汇总同档请求的用量。这里使用标准价格，批处理折扣另计。"
+        }
+      ]
+    },
+    "openai-gpt-6-cyber": {
+      "description": "GPT-6 Cyber 是面向安全团队的专用模型，使用机构须获得 OpenAI Daybreak Red 授权。",
+      "seo": {
+        "title": "GPT-6 Cyber API 价格与规格 | CodeToken",
+        "description": "查看 GPT-6 Cyber 的机构准入条件、官方标准价格和上下文档位，供已获授权的团队参考。"
+      },
+      "uses": [
+        "将防御性审查结果整理成修复计划。",
+        "汇总已经完成的修复工作及其验证记录。"
+      ],
+      "faq": [
+        {
+          "question": "谁可以使用 GPT-6 Cyber？",
+          "answer": "OpenAI 要求机构事先获得批准。编制预算前，请与账户团队核对使用资格。"
+        }
+      ]
+    },
+    "openai-gpt-6-rosalind": {
+      "description": "GPT-6 Rosalind 面向生命科学研究，仅向通过 OpenAI 受信访问计划审批的机构开放。",
+      "seo": {
+        "title": "GPT-6 Rosalind API 价格与规格 | CodeToken",
+        "description": "查询 GPT-6 Rosalind 研究机构准入要求、优惠期 Token 价格和缓存费率。"
+      },
+      "uses": [
+        "整理文献综述所需的参考资料。",
+        "对比公开研究摘要，将不同结论列出供专家复核。"
+      ],
+      "faq": [
+        {
+          "question": "当前公开价格适用到何时？",
+          "answer": "OpenAI 标明 Rosalind 的优惠价格至少持续至 2026 年 12 月 31 日。安排后续使用时请重新核对官方价目。"
+        }
+      ]
+    },
+    "openai-gpt-live-1-2": {
+      "description": "GPT-Live-1.2 支持在语音通话中接收实时画面，助手可以根据来电者展示的内容继续回答。",
+      "seo": {
+        "title": "GPT-Live-1.2 API 价格与规格 | CodeToken",
+        "description": "查看 GPT-Live-1.2 音频、实时摄像头共享和待机的计价方式，了解视频费用的适用时段。"
+      },
+      "uses": [
+        "根据设备上的可见控件指导用户操作。",
+        "描述摄像头前展示的文件内容。"
+      ],
+      "faq": [
+        {
+          "question": "视频费率还要加上音频费用吗？",
+          "answer": "视频档已含音频。开启摄像头的时段按音视频合计价计算，其余活跃通话时间按音频价计算。"
+        }
+      ]
+    },
+    "openai-gpt-live-1-1": {
+      "description": "GPT-Live-1.1 支持多语言双向语音对话，助手发言时仍可听取来电者的补充信息。",
+      "seo": {
+        "title": "GPT-Live-1.1 API 价格与规格 | CodeToken",
+        "description": "对比 GPT-Live-1.1 的活跃通话与待机费率，估算多语言语音会话和后端任务的开销。"
+      },
+      "uses": [
+        "构建多语言预约助手。",
+        "在来电者中途更正信息时及时调整回复。"
+      ],
+      "faq": [
+        {
+          "question": "语音费率涵盖哪些费用？",
+          "answer": "语音价格按会话时长计算。交给后端模型的任务和额外工具调用需要单独核算。"
+        }
+      ]
+    },
+    "openai-gpt-image-2-6-sunburst": {
+      "description": "GPT-Image-2.6 Sunburst 适合细节丰富的构图和对现有图片进行精细修改。",
+      "seo": {
+        "title": "GPT-Image-2.6 Sunburst API 价格与规格 | CodeToken",
+        "description": "查看 GPT-Image-2.6 Sunburst 的参考图、文字提示和图像输出单价，估算精细编辑成本。"
+      },
+      "uses": [
+        "制作细节丰富的产品插图。",
+        "根据参考图上的标记精修指定区域。"
+      ],
+      "faq": [
+        {
+          "question": "参考图怎样计费？",
+          "answer": "参考图片计入图像输入，生成结果计入图像输出，文字指令另按文本输入费率计算。"
+        }
+      ]
+    },
+    "openai-gpt-image-2-6-flare": {
+      "description": "GPT-Image-2.6 Flare 适合快速试做多个视觉版本，比较同一设计的不同方向。",
+      "seo": {
+        "title": "GPT-Image-2.6 Flare API 价格与规格 | CodeToken",
+        "description": "查看 GPT-Image-2.6 Flare 的图像编辑、缓存输入和输出价格，核算多轮设计迭代成本。"
+      },
+      "uses": [
+        "比较海报的多种排版方案。",
+        "为产品样稿生成多套配色。"
+      ],
+      "faq": [
+        {
+          "question": "输出价格是固定的每张图片价格吗？",
+          "answer": "OpenAI 按每百万图像 Token 报价。比较多个版本的成本时，需要核对实际输出的 Token 数量。"
+        }
+      ]
+    },
+    "anthropic-opus-5-5": {
+      "description": "Claude Opus 5.5 适合需要多轮实现、测试和修正的长时间编程任务。",
+      "seo": {
+        "title": "Claude Opus 5.5 API 价格与规格 | CodeToken",
+        "description": "查看 Claude Opus 5.5 长时间编程任务的 API 成本，了解上下文上限、自适应思考和提示缓存。"
+      },
+      "uses": [
+        "规划多个相互依赖的软件包如何迁移。",
+        "对照多轮运行日志，排查偶发测试失败。"
+      ],
+      "faq": [
+        {
+          "question": "Opus 5.5 可以关闭思考吗？",
+          "answer": "自适应思考始终开启，模型会根据任务调整推理量。"
+        }
+      ]
+    },
+    "anthropic-sonnet-5-5": {
+      "description": "Claude Sonnet 5.5 兼顾响应速度与推理能力，适合日常代码审查、界面截图比对等开发工作。",
+      "seo": {
+        "title": "Claude Sonnet 5.5 API 价格与规格 | CodeToken",
+        "description": "查看 Claude Sonnet 5.5 API 单价、工具选择限制及日常代码审查与界面调试示例。"
+      },
+      "uses": [
+        "检查合并请求是否缺少测试。",
+        "根据截图和缺陷报告整理复现步骤。"
+      ],
+      "faq": [
+        {
+          "question": "可以强制 Sonnet 5.5 调用工具吗？",
+          "answer": "它不支持将工具选择强制设为 any 或 tool。可让模型自动选择，并处理未调用工具的情况。"
+        }
+      ]
+    },
+    "anthropic-haiku-5-5": {
+      "description": "Claude Haiku 5.5 适合需要快速响应的批量任务，例如提取字段和分发消息。",
+      "seo": {
+        "title": "Claude Haiku 5.5 API 价格与规格 | CodeToken",
+        "description": "对比 Claude Haiku 5.5 在 10 万输入 Token 分界点前后的费率，估算批量信息提取成本。"
+      },
+      "uses": [
+        "按处理部门对工单分类。",
+        "从一批邮件中提取订单编号。"
+      ],
+      "faq": [
+        {
+          "question": "输入恰好为 100,000 个 Token 时怎样计费？",
+          "answer": "该长度仍适用较低的费率。提示超过这一阈值时，选择长上下文档。"
+        }
+      ]
+    },
+    "anthropic-fable-5-2": {
+      "description": "Claude Fable 5.2 适合长时间处理复杂项目，可对比多份资料，随证据变化修订计划。",
+      "seo": {
+        "title": "Claude Fable 5.2 API 价格与规格 | CodeToken",
+        "description": "查看 Claude Fable 5.2 的 API 定价、上下文容量和缓存成本，规划长时间研究与分析任务。"
+      },
+      "uses": [
+        "梳理多份设计文档中互相矛盾的需求。",
+        "在多阶段研究中跟踪各项假设。"
+      ],
+      "faq": [
+        {
+          "question": "Fable 5.2 如何处理多阶段推理？",
+          "answer": "自适应思考始终开启。可以把项目拆成多个便于复核的阶段，逐步核对证据。"
+        }
+      ]
+    },
+    "anthropic-mythos-5-2": {
+      "description": "Claude Mythos 5.2 面向经 Anthropic 核验的组织，适合对大规模文档进行细致分析。",
+      "seo": {
+        "title": "Claude Mythos 5.2 API 价格与规格 | CodeToken",
+        "description": "查看 Claude Mythos 5.2 的组织访问条件、API 单价和上下文限制，规划大规模文档审查。"
+      },
+      "uses": [
+        "对比多个团队的实施方案。",
+        "对照文档中的约束检查架构提案。"
+      ],
+      "faq": [
+        {
+          "question": "哪些用户可以使用 Mythos 5.2？",
+          "answer": "Anthropic 仅向通过核验的组织开放。规划上线前，请向 Anthropic 确认访问资格。"
+        }
+      ]
     }
   },
   "pages": {
@@ -375,7 +701,7 @@
     },
     "models": {
       "title": "GPT 与 Claude API 模型目录 | CodeToken",
-      "description": "按服务商、原生能力和接入状态筛选模型，查看请求标识、上下文规格和 Token 价格。"
+      "description": "按发布日期浏览 GPT 和 Claude 模型，对比官方 API 价格、上下文规格和 CodeToken 网关接入情况。"
     }
   },
   "pricingFaq": [
@@ -399,8 +725,8 @@
   "providerText": {
     "openai": {
       "heading": "OpenAI API 接入与定价",
-      "description": "在 Codex 中使用 GPT 生成代码、定位错误和分析实现方案。",
-      "overview": "Codex 可以使用 CodeToken 密钥在本地代码仓库工作。选定 GPT 版本后，检查单次提示长度，长提示可能改变整段会话的官方价格。",
+      "description": "比较用于编程、推理、图像创作和实时对话的 GPT 模型。",
+      "overview": "编程任务可按输入长度和缓存用量比较不同 GPT 版本。GPT-Live 按时长计费，GPT-Image 将文本和图像 Token 分开计费。在 Codex 中选用模型前，请先核对网关收录情况。",
       "access": "在 CC Switch 或 Magpie 中为 Codex 添加自定义 API 供应商 CodeToken。使用 Cherry Studio 时，选择兼容 OpenAI 的服务商。",
       "seo": {
         "title": "OpenAI API 中转、GPT 接入与定价 | CodeToken",
@@ -413,7 +739,7 @@
         },
         {
           "question": "提示超过上下文阈值后怎样计费？",
-          "answer": "OpenAI 对整段会话应用长上下文费率。各 GPT 价格表列出阈值和两档官方单价。"
+          "answer": "GPT-6 文本模型超过阈值后，整次请求使用长上下文档位。各模型详情页列出了具体阈值和计费范围。"
         },
         {
           "question": "Codex 配置决定 Token 单价吗？",
@@ -423,17 +749,17 @@
     },
     "anthropic": {
       "heading": "Claude API 接入与定价",
-      "description": "查看 Claude Sonnet 和 Opus 模型，比较提示缓存的读取与写入费用。",
+      "description": "对比适合代码审查、长任务和批量处理的 Claude 模型，查看提示缓存的读写费用。",
       "overview": "Claude 分别对新输入、生成内容和可复用提示前缀计价。编程会话需要重复使用长指令时，缓存有效期会影响费用。",
-      "access": "CodeToken 指南列出了 Claude Code 和目录中的 Claude 版本。请在 API 平台查看当前密钥支持的具体模型。",
+      "access": "配置 Claude Code 前，请在 API 平台查看当前密钥可用的 Claude 模型 ID。",
       "seo": {
         "title": "Claude API 中转、模型接入与缓存定价 | CodeToken",
-        "description": "查看已收录的 Claude Opus、Sonnet 版本及缓存读写单价，了解 Claude Code 接入核验进度。"
+        "description": "查看已收录的 Claude Opus、Sonnet 版本及缓存读写单价，了解 Claude Code 配置方式。"
       },
       "faq": [
         {
           "question": "在哪里选择 Claude 版本？",
-          "answer": "在 API 平台查看密钥所属渠道的模型选择器。本页的模型卡片对应公开指南列出的版本。"
+          "answer": "请在 API 平台查看密钥所属渠道的模型选择器。模型目录也展示了已由服务商发布、网关接入仍待确认的版本。"
         },
         {
           "question": "缓存写入与读取如何计费？",
@@ -441,7 +767,7 @@
         },
         {
           "question": "如何配置 Claude Code？",
-          "answer": "公开指南提到了 Claude Code。客户端鉴权设置和网关模型 ID 仍待核验，接入指南目录记录了当前进度。"
+          "answer": "请按文档中心的 Claude Code 教程配置 CC Switch 或 Magpie，并核对计费分组的鉴权方式和模型 ID。"
         }
       ]
     },
@@ -518,7 +844,7 @@
   "developerPages": {
     "integrations": {
       "title": "AI 编程工具接入指南 | CodeToken",
-      "description": "按客户端查找 Codex、Cherry Studio 配置步骤、已核验的模型与 API 地址，并查看其他工具的支持进度。"
+      "description": "通过 CC Switch 或 Magpie 配置 Codex App 和 Claude Code，也可查看 Codex CLI 和 Cherry Studio 的接入步骤。"
     },
     "calculator": {
       "title": "AI Token 费用计算器 — API 成本与预算估算 | CodeToken",
@@ -540,7 +866,6 @@
     "coding-agent": "AI 编程助手",
     "editor": "代码编辑器",
     "extension": "IDE 扩展",
-    "sdk": "SDK 与开发库",
     "client": "API 客户端"
   },
   "toolStatuses": {
@@ -548,7 +873,8 @@
     "experimental": "实验性支持",
     "coming-soon": "即将上线",
     "unavailable": "不可用",
-    "unknown": "待核验"
+    "unknown": "待核验",
+    "documented": "已有教程"
   },
   "sortLabels": {
     "catalog": "目录顺序",
@@ -582,7 +908,7 @@
     {
       "id": "models",
       "question": "支持哪些 AI 模型？",
-      "answer": "目录列出 CodeToken 指南记录的 GPT 和 Claude 版本。当前密钥可用的模型请在 API 平台查看。"
+      "answer": "按网关接入状态筛选模型目录，即可查看已收录的 GPT 和 Claude 版本。请在 API 平台核对当前密钥可用的具体模型。"
     },
     {
       "id": "key",
@@ -612,7 +938,7 @@
     {
       "id": "availability",
       "question": "在哪里查看服务状态？",
-      "answer": "服务状态页分别展示网关指标、CodeToken 模型访问状态和官方 API 组件状态。“状态未知”表示来源尚未确认该项状态。"
+      "answer": "服务状态页展示各服务商公布的 API 状态和故障事件。通过 CodeToken 调用模型的监测功能仍在开发中。"
     }
   ],
   "freshnessLabel": {
@@ -725,13 +1051,12 @@
   "statusCopy": {
     "title": "CodeToken 服务状态",
     "crumb": "服务状态",
-    "description": "查看 CodeToken 网关可用性、请求性能，以及 AI 服务商官方 API 组件的运行情况。",
-    "gateway": "CodeToken 网关",
+    "description": "查看 OpenAI、Anthropic 和 DeepSeek 公布的 API 组件状态和故障事件。",
     "gatewayKnown": "网关状态来自 CodeToken 监控。",
     "gatewayUnknown": "公开数据源提供请求指标，尚未给出网关整体可用性结论。",
     "accessWarning": "部分服务商的调用渠道出现性能下降。",
     "performance": "网关性能",
-    "trends": "网关历史趋势",
+    "trends": "CodeToken 网关状态与历史趋势",
     "providers": "AI 服务商状态",
     "availability": "可用性历史",
     "active": "当前事件",
@@ -747,9 +1072,7 @@
     "sampleMissing": "缺少有效样本",
     "noMetrics": "暂无有效的网关性能数据。",
     "metricDetails": "负载与上游指标",
-    "noTrends": "网关目前发布单次快照，暂无请求量、Token 和延迟的连续历史数据。",
-    "noAvailability": "暂无历史数据",
-    "gatewayHistory": "CodeToken 尚未公开按时间统计的网关可用率记录。",
+    "gatewayHistory": "CodeToken 网关历史可用率",
     "refresh": "手动刷新",
     "refreshing": "刷新中…",
     "auto": "每 60 秒自动刷新",
@@ -758,7 +1081,7 @@
     "access": "CodeToken 模型访问状态",
     "official": "官方 API 状态",
     "providerLevel": "服务商级状态",
-    "modelScope": "以下读数覆盖整个服务商，暂无单模型监测数据。",
+    "modelScope": "以下读数覆盖服务商的 API。单模型监测功能仍在开发中。",
     "noAccess": "暂无按服务商划分的公开请求样本。",
     "window": "采样窗口",
     "seconds": "秒",
@@ -782,22 +1105,23 @@
     "incidentsUnavailable": "事件数据不可用。",
     "emptyHistory": "现有历史记录中没有匹配的已解决事件。",
     "limitedIncidents": "事件记录可能不完整。",
-    "codeTokenMissing": "CodeToken 网关和模型访问渠道尚未提供事件数据源。",
     "started": "开始时间",
     "incidentUpdated": "更新时间",
-    "providerAccessSuffix": "模型访问",
     "gatewayNote": "请求数为累计值，Token 总量保留发布者提供的精度。实时平均值的统计时长和请求错误归因尚未公开。",
-    "accessNote": "服务商访问状态需要可归属到该服务商的 CodeToken 请求样本。目前网关仅公开全站汇总。",
+    "accessNote": "通过 CodeToken 调用模型的监测功能仍在开发中。官方 API 状态仅反映服务商自身的运行情况。",
     "officialNote": "官方读数仅覆盖列出的 API 组件。事件标题保留原文，状态变化按各服务商的发布时间更新。",
-    "cacheNote": "网关读数缓存 45 秒，官方读数缓存 5 分钟。获取失败时会标记旧读数，超过 1 小时后停止作为当前值展示。",
+    "cacheNote": "官方读数缓存 5 分钟。获取失败时会标记旧读数，超过 1 小时后停止作为当前值展示。",
     "coverageNote": "OpenAI 发布滚动事件列表。历史记录仅包含与所选 API 组件相关的事件。所有时间均为 UTC。",
     "homepage": {
       "title": "实时服务状态"
-    }
+    },
+    "overview": "监测概览",
+    "inDevelopment": "开发中",
+    "codeTokenIncidents": "CodeToken 故障事件"
   },
   "statusSeo": {
-    "title": "CodeToken API 服务状态与官方组件监控",
-    "description": "查看 CodeToken 网关指标、服务商访问样本和 OpenAI、Anthropic、DeepSeek 官方事件，核对每项读数的来源和更新时间。"
+    "title": "AI 服务商 API 状态与故障记录 | CodeToken",
+    "description": "查看 OpenAI、Anthropic 和 DeepSeek 官方 API 组件状态，了解当前故障、维护安排与近期历史事件。"
   },
   "homeSeo": {
     "title": "CodeToken — 面向开发者的 AI API 中转站",
@@ -851,16 +1175,22 @@
       "compatibility": "Codex 自定义供应商"
     },
     "claude-code": {
-      "description": "CodeToken 公开资料列出了 Claude Code。可复现的配置仍需要核实专用端点、鉴权设置和网关模型 ID。",
-      "compatibility": "Claude Code 配置待核验"
+      "description": "配置 Claude Code 前，请核对计费分组的协议、鉴权方式和模型 ID。",
+      "compatibility": "Anthropic Messages 直连或 Magpie 转发"
     },
     "cherry-studio": {
       "description": "以 OpenAI 格式添加 CodeToken，获取密钥可用的模型后即可在桌面端开始对话。",
       "compatibility": "OpenAI 格式客户端"
-    },
-    "openai-sdk": {
-      "description": "发布 SDK 请求示例需要已核验的网关基础路径、鉴权头及特定模型支持的操作。",
-      "compatibility": "SDK 请求格式待核验"
     }
+  },
+  "mediaLabels": {
+    "audio": "实时音频",
+    "video": "音频与视频",
+    "standby": "待机",
+    "textInput": "文本输入",
+    "cachedText": "文本缓存读取",
+    "imageInput": "图像输入",
+    "cachedImage": "图像缓存读取",
+    "imageOutput": "图像输出"
   }
 }

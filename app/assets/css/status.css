@@ -64,6 +64,7 @@
 :is(.service-indicator,.history-bar button)[data-state='maintenance'] { --state-color: var(--sky); }
 :is(.service-indicator,.history-bar button)[data-state='unknown'] { --state-color: var(--muted-foreground); }
 .service-indicator svg { flex: none; width: 1.1em; height: 1.1em; color: var(--state-color); }
+.service-indicator[data-state='development'] { --state-color: var(--sky); }
 .stale-label { color: var(--warning); font: 500 .75rem var(--font-app-mono); }
 .metric-grid {
   display: grid;

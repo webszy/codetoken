@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { getEffectivePricing, getModels, modelPath } from '~/lib/catalog'
+import { getEffectivePricing, getModels, modelPath, newestFirst } from '~/lib/catalog'
 import { filterCatalog } from '~/lib/catalog-filters'
 const { pages } = useSiteCopy()
 const { homeCrumb, modelsCrumb } = useNavigationCrumbs()
 const { filters, update, clear } = useCatalogFilters('models')
-const entries = getModels().map((m) => getEffectivePricing(m.id)[0]!)
+const entries = getModels().sort(newestFirst).map((m) => getEffectivePricing(m.id)[0]!)
 const rows = computed(() => filterCatalog(entries, filters.value))
 const crumbs = [homeCrumb, modelsCrumb]
 usePageSeo(pages.models, crumbs, () =>

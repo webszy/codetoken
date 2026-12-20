@@ -20,7 +20,7 @@ const tools = useHomeTools()
           <div class="flex flex-1 flex-col items-start gap-3 p-5 md:p-6">
             <h3 class="ct-subtitle">{{ item.name }}</h3>
             <p v-if="item.description" class="ct-body mb-2">{{ item.description }}</p>
-            <PublishedLink v-if="item.guidePath" :to="item.guidePath" class="ct-link mt-auto" :aria-label="$t('guides.viewName', { name: item.name })">{{ $t('guides.viewGuide') }}</PublishedLink>
+            <ToolGuideLinks v-if="item.guides.length" :guides="item.guides" :name="item.name" />
             <template v-else>
               <span class="ct-muted mt-auto text-sm">{{ $t('guides.pendingShort') }}</span>
               <a class="ct-link" :href="item.websiteUrl" rel="external noopener">{{ item.name }} {{ $t('common.website') }}</a>

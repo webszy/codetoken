@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { homePricingModel } from '~/data/verified-catalog'
-import { getModelPricing } from '~/lib/catalog'
+import { getModelPricing, modelPath } from '~/lib/catalog'
 import { tokenKinds } from '~/types/pricing'
 
 const { home, labels, scopeCopy, tokenLabels } = useSiteCopy()
@@ -33,6 +33,7 @@ const kinds = tokenKinds.filter(kind => quotes.some(quote => quote.official[kind
         <div class="price-sources mt-4 justify-center">
           <span>{{ labels.gateway }} · {{ labels.pricingPending }}</span>
           <span v-if="source.checkedAt">{{ $t('pricing.checked') }} <time :datetime="source.checkedAt">{{ formatDate(source.checkedAt) }}</time></span>
+          <PublishedLink class="ct-link" :to="modelPath(homePricingModel)">{{ $t('catalog.viewModel') }} →</PublishedLink>
           <a v-if="source.sourceUrl" class="ct-link" :href="source.sourceUrl">{{ labels.source }} ↗</a>
         </div>
       </div>

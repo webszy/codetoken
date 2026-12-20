@@ -183,7 +183,7 @@ test('the public model directory and pricing table use the same verified snapsho
   assert.ok(models.every(model => model.specUrl && !model.id.startsWith('sample-')))
   for (const model of models.filter(model => !model.listingSourceUrl)) {
     assert.equal(model.status, 'unknown')
-    assert.equal(model.publish, false)
+    assert.ok(model.release?.nativeId && model.release.sourceUrl)
     assert.equal(model.apiModelId, undefined)
   }
   assert.ok(pricing.every(quote => quote.basis !== 'mock' && quote.sourceUrl && quote.checkedAt))

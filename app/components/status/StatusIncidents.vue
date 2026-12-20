@@ -9,15 +9,20 @@ const filter = useLocaleFilter<'all' | 'codetoken' | ProviderId>(props.history ?
 const limit = ref(6)
 watch(filter, () => { limit.value = 6 })
 const filters = [{ id: 'all', name: t.all }, { id: 'codetoken', name: t.codeToken }, ...providers] as const
+const key = computed(() => props.history ? 'history' : 'active')
+const includeCodeToken = computed(() => filter.value === 'all' || filter.value === 'codetoken')
+const developing = computed(() => includeCodeToken.value && !props.summary?.codeTokenIncidents[key.value].source.url)
 const feeds = computed<IncidentFeed[]>(() => {
   if (!props.summary) return []
-  const key = props.history ? 'history' : 'active'
   const selected = props.summary.providers.filter(p => filter.value === 'all' || filter.value === p.providerId)
-  return [...(filter.value === 'all' || filter.value === 'codetoken' ? [props.summary.codeTokenIncidents[key]] : []), ...selected.map(p => p[key])]
+  const reports = selected.map(p => p[key.value])
+  if (includeCodeToken.value && !developing.value) reports.unshift(props.summary.codeTokenIncidents[key.value])
+  return reports
 })
 const items = computed(() => uniqueIncidents(feeds.value.flatMap(f => f.items)))
 const incomplete = computed(() => !feeds.value.length || feeds.value.some(f => !f.complete || f.source.freshness !== 'fresh'))
 const emptyText = computed(() => {
+  if (developing.value && filter.value === 'codetoken') return null
   if (!feeds.value.some(f => f.source.freshness !== 'unavailable')) return t.incidentsUnavailable
   if (props.history) return t.emptyHistory
   return incomplete.value ? t.partialActive : t.emptyActive
@@ -32,8 +37,9 @@ function sourceName(i: StatusIncident) {
     <label v-if="history" class="incident-filter">{{ t.filter }}
       <select v-model="filter"><option v-for="option in filters" :key="option.id" :value="option.id">{{ option.name }}</option></select>
     </label>
-    <p v-if="!items.length" class="catalog-empty">{{ emptyText }}</p>
-    <ul v-else class="incident-list">
+    <div v-if="developing" class="status-caption"><span>{{ t.codeTokenIncidents }}</span><StatusIndicator state="development" /></div>
+    <p v-if="!items.length && emptyText" class="catalog-empty">{{ emptyText }}</p>
+    <ul v-if="items.length" class="incident-list">
       <li v-for="i in items.slice(0, history ? limit : undefined)" :key="`${i.source}/${i.providerId}/${i.id}`">
         <div class="status-caption"><span>{{ sourceName(i) }}</span><span>{{ incidentLabel[i.status] }}</span><span v-if="i.statusSource?.freshness === 'stale'" class="stale-label">{{ freshnessLabel.stale }}</span></div>
         <h3><a v-if="i.url" :href="i.url" class="ct-link" rel="external noopener">{{ i.title }} ↗</a><span v-else>{{ i.title }}</span></h3>
@@ -45,6 +51,6 @@ function sourceName(i: StatusIncident) {
       </li>
     </ul>
     <button v-if="history && items.length > limit" type="button" class="status-button" @click="limit += 10">{{ t.more }}</button>
-    <p v-if="incomplete" class="status-meta">{{ t.limitedIncidents }} <template v-if="filter === 'all' || filter === 'codetoken'">{{ t.codeTokenMissing }}</template></p>
+    <p v-if="incomplete && feeds.length" class="status-meta">{{ t.limitedIncidents }}</p>
   </section>
 </template>

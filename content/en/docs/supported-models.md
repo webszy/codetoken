@@ -1,6 +1,6 @@
 ## Find a model for your key
 
-The [model directory](/models) lists releases named in the CodeToken guide. Check the API platform for the releases available to your key and billing group. A provider listing alone does not establish that a particular client can use every model in the family.
+The [model directory](/models) includes official releases and [models listed by CodeToken](/models?availability=available). A provider’s native model ID alone does not confirm a gateway request ID. Check the API platform for the releases available to your key and billing group. A provider listing alone does not establish that a particular client can use every model in the family.
 
 ## Choose a request identifier
 

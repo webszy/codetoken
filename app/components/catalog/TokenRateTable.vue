@@ -17,7 +17,8 @@ const breakdown = computed(() =>
 
 <template>
   <div class="rate-breakdown">
-    <div class="table-scroll" role="region" :aria-label="`${row.model.name} · ${labels.priceTable}`" tabindex="0">
+    <MediaRates v-if="row.quote?.media" :media="row.quote.media" />
+    <div v-else class="table-scroll" role="region" :aria-label="`${row.model.name} · ${labels.priceTable}`" tabindex="0">
       <table class="catalog-table token-table">
         <caption class="sr-only">{{ row.model.name }} {{ $t('pricing.byToken') }} {{ labels.unit }}</caption>
         <thead>

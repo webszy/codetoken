@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { providers } from '~/data/providers'
+import { statusPolicy } from '../../shared/status'
+const gatewayEnabled = statusPolicy.gateway.enabled
 const { freshnessLabel, gatewayTitle, statusCopy: t, statusSeo } = useSiteCopy()
 const { homeCrumb } = useNavigationCrumbs()
 const crumbs = [homeCrumb, { name: t.crumb, path: '/status' }]
@@ -15,10 +17,14 @@ const impairedAccess = computed(() => data.value?.providers.some(p => ['degraded
       <PageHero :crumbs="crumbs" :title="t.title" :description="t.description" />
       <section class="ct-card status-hero">
         <div class="status-hero-body">
-          <h2><StatusIndicator :state="state" :label="gatewayTitle[state]" :freshness="gateway?.source.freshness" /></h2>
-          <p class="ct-body">{{ state === 'unknown' ? t.gatewayUnknown : t.gatewayKnown }}</p>
+          <template v-if="gatewayEnabled">
+            <h2><StatusIndicator :state="state" :label="gatewayTitle[state]" :freshness="gateway?.source.freshness" /></h2>
+            <p class="ct-body">{{ state === 'unknown' ? t.gatewayUnknown : t.gatewayKnown }}</p>
+            <SourceTime :label="t.updated" :value="gateway?.source.observedAt" />
+          </template>
+          <h2 v-else>{{ t.overview }}</h2>
+          <div class="status-caption"><span>{{ t.trends }}</span><StatusIndicator state="development" /></div>
           <p v-if="impairedAccess" class="status-meta">{{ t.accessWarning }}</p>
-          <SourceTime :label="t.updated" :value="gateway?.source.observedAt" />
         </div>
         <div class="refresh-panel">
           <button type="button" class="status-button" :disabled="loading" @click="refresh">
@@ -30,8 +36,7 @@ const impairedAccess = computed(() => data.value?.providers.some(p => ['degraded
         </div>
         <p v-if="failed" role="status" class="status-meta">{{ t.refreshFailed }}</p>
       </section>
-      <GatewayMetrics :gateway="gateway" />
-      <section class="catalog-section"><h2>{{ t.trends }}</h2><p class="catalog-empty">{{ t.noTrends }}</p></section>
+      <GatewayMetrics v-if="gatewayEnabled" :gateway="gateway" />
       <section class="catalog-section"><h2>{{ t.providers }}</h2>
         <div class="catalog-grid"><ProviderStatusCard v-for="p in providers" :key="p.id" :provider="p" :report="data?.providers.find(r => r.providerId === p.id)" /></div>
       </section>
@@ -41,13 +46,13 @@ const impairedAccess = computed(() => data.value?.providers.some(p => ['degraded
       <section class="catalog-section">
         <h2>{{ t.information }}</h2>
         <dl class="billing-grid">
-          <div><dt>{{ t.gatewaySource }}</dt><dd>{{ t.gatewayNote }}</dd></div>
+          <div v-if="gatewayEnabled"><dt>{{ t.gatewaySource }}</dt><dd>{{ t.gatewayNote }}</dd></div>
           <div><dt>{{ t.access }}</dt><dd>{{ t.accessNote }}</dd></div>
           <div><dt>{{ t.official }}</dt><dd>{{ t.officialNote }} {{ t.coverageNote }}</dd></div>
           <div><dt>{{ freshnessLabel.fresh }} / {{ freshnessLabel.stale }}</dt><dd>{{ t.cacheNote }}</dd></div>
         </dl>
         <div class="price-sources">
-          <a v-if="gateway?.source.url" class="ct-link" :href="gateway.source.url" rel="external noopener">{{ t.gatewaySource }} ↗</a>
+          <a v-if="gatewayEnabled && gateway?.source.url" class="ct-link" :href="gateway.source.url" rel="external noopener">{{ t.gatewaySource }} ↗</a>
           <a v-for="p in providers" :key="p.id" class="ct-link" :href="p.officialStatusUrl" rel="external noopener">{{ p.name }} · {{ t.official }} ↗</a>
         </div>
       </section>

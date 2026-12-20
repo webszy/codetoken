@@ -36,7 +36,7 @@ export const pages = {
   models: {
     title: 'AI Models — Developer Model Catalog | CodeToken',
     description:
-      'Find GPT and Claude models listed by CodeToken. Filter by provider or native capability and compare token prices for your coding workflow.',
+      'Explore GPT and Claude releases by date, compare official API prices and context windows, and check CodeToken gateway listings.',
   },
 } satisfies Record<string, PageText>
 
@@ -52,14 +52,24 @@ export const capabilityText: Record<Capability, string> = {
   streaming: 'Streaming',
   vision: 'Vision input',
   'structured-output': 'Structured output',
+  'image-generation': 'Image generation',
+  voice: 'Voice conversations',
+  'audio-input': 'Audio input',
+  'video-input': 'Live video input',
+}
+
+export const mediaLabels = {
+  audio: 'Active audio', video: 'Audio with video', standby: 'Standby',
+  textInput: 'Text input', cachedText: 'Cached text', imageInput: 'Image input',
+  cachedImage: 'Cached image', imageOutput: 'Image output',
 }
 
 export const providerText: Record<ProviderId, ProviderText> = {
   openai: {
     heading: 'OpenAI API',
-    description: 'Explore GPT models for code generation, debugging and reasoning in Codex.',
+    description: 'Compare GPT models for coding, reasoning, image creation and live conversations.',
     overview:
-      'Codex can use a CodeToken key to work with a repository. Choose a GPT version first, then check the input length of your requests. Longer prompts can change the official price of the entire session.',
+      'For coding tasks, compare input length and cache usage across GPT versions. GPT-Live bills by time, while GPT-Image separates text and image tokens. Check the gateway listing before choosing a model in Codex.',
     access:
       'In CC Switch or Magpie, add CodeToken as a custom API provider for Codex. In Cherry Studio, choose an OpenAI-compatible provider.',
     seo: {
@@ -76,7 +86,7 @@ export const providerText: Record<ProviderId, ProviderText> = {
       {
         question: 'What changes when a GPT prompt crosses the context threshold?',
         answer:
-          'OpenAI applies long-context pricing to the full session. Each GPT price table lists the threshold and the official rates on either side.',
+          'For GPT-6 text models, the longer tier applies to the whole request. Check the threshold and billing scope on the model page.',
       },
       {
         question: 'Does my Codex profile determine my token price?',
@@ -88,11 +98,11 @@ export const providerText: Record<ProviderId, ProviderText> = {
   anthropic: {
     heading: 'Claude API',
     description:
-      'Browse Claude Sonnet and Opus releases and compare the cost of reading and writing a prompt cache.',
+      'Compare Claude models for code review, long-running projects and high-volume tasks, including prompt cache rates.',
     overview:
       'Claude pricing distinguishes newly submitted text, generated text and reusable prompt prefixes. Cache lifetime matters when a coding session reuses a long set of instructions.',
     access:
-      'The CodeToken guide lists Claude Code and the Claude releases in this directory. Select the exact model offered to your key on the API platform.',
+      'Check the Claude model IDs offered to your key on the API platform before configuring Claude Code.',
     seo: {
       title: 'Claude API Pricing & Models | CodeToken',
       description:
@@ -102,7 +112,7 @@ export const providerText: Record<ProviderId, ProviderText> = {
       {
         question: 'Where do I choose a Claude release?',
         answer:
-          'Open the API platform with your CodeToken key and check the model selector for your channel. The model cards here link to the releases named in the setup guide.',
+          'Use the model selector for your channel on the API platform. The directory also includes provider releases with unconfirmed gateway access.',
       },
       {
         question: 'How does a cache write differ from a cache read?',
@@ -112,7 +122,7 @@ export const providerText: Record<ProviderId, ProviderText> = {
       {
         question: 'Where can I configure Claude Code?',
         answer:
-          'The platform guide names Claude Code. Its client-specific authentication settings and exact gateway model IDs are awaiting confirmation. The integrations directory records the guide status.',
+          'Follow the Claude Code guide in Docs to configure CC Switch or Magpie. Confirm the authentication method and exact model ID for your billing group.',
       },
     ],
   },
@@ -150,6 +160,366 @@ export const providerText: Record<ProviderId, ProviderText> = {
 }
 
 export const modelText: Record<string, ModelText> = {
+  'openai-gpt-6-3-astra': {
+    description:
+      'GPT-6.3 Astra can compare a screen recording with source code, propose a change and revisit it when a test fails.',
+    seo: {
+      title: 'GPT-6.3 Astra API Pricing & Specs | CodeToken',
+      description:
+        'Compare GPT-6.3 Astra API rates for short and long requests, review cache write options and see how audio and video analysis work.',
+    },
+    uses: [
+      'Review a recorded UI regression against a design brief.',
+      'Plan a multi-file change with checkpoints for each test run.',
+    ],
+    faq: [
+      {
+        question: 'How does Astra handle video?',
+        answer:
+          'OpenAI’s Responses API provides a tool that samples parts of a recording. It can also accept audio directly. Check tool charges separately from the text estimate.',
+      },
+    ],
+  },
+  'openai-gpt-6-2-astra': {
+    description:
+      'GPT-6.2 Astra combines repository changes, document analysis and visual checks in a single reasoning workflow.',
+    seo: {
+      title: 'GPT-6.2 Astra API Pricing & Specs | CodeToken',
+      description:
+        'Check GPT-6.2 Astra context limits and Standard prices for repository changes, document analysis and repeated inputs.',
+    },
+    uses: [
+      'Trace an unexpected result through a specification and a test suite.',
+      'Compare screenshots before and after a layout change.',
+    ],
+    faq: [
+      {
+        question: 'Can I disable reasoning on this version?',
+        answer:
+          'OpenAI rejects the none setting on GPT-6.2 Astra. Review older client presets before reusing them.',
+      },
+    ],
+  },
+  'openai-gpt-6-2-sol': {
+    description:
+      'GPT-6.2 Sol handles routine coding and agent tasks that combine screenshots, text and tool results.',
+    seo: {
+      title: 'GPT-6.2 Sol API Pricing & Specs | CodeToken',
+      description:
+        'Review GPT-6.2 Sol tool support, API token prices and cache costs for everyday engineering workflows.',
+    },
+    uses: [
+      'Turn a bug report and screenshot into a regression test.',
+      'Summarize the results of several build jobs.',
+    ],
+    faq: [
+      {
+        question: 'Which API handles tool calls?',
+        answer:
+          'OpenAI documents tool calling through the Responses API. Check client protocol support before moving a workflow from Chat Completions.',
+      },
+    ],
+  },
+  'openai-gpt-6-1-terra': {
+    description:
+      'GPT-6.1 Terra interprets visual details in screenshots, product photos and drawings and can turn them into written instructions.',
+    seo: {
+      title: 'GPT-6.1 Terra API Pricing & Specs | CodeToken',
+      description:
+        'Compare GPT-6.1 Terra API pricing and input limits for visual inspection, screen interpretation and writing.',
+    },
+    uses: [
+      'Match product photos to catalog descriptions.',
+      'Write a support article from a sequence of screenshots.',
+    ],
+    faq: [
+      {
+        question: 'Can Terra return an edited image?',
+        answer:
+          'The native model accepts images and produces text. For an edited asset, choose an image editing model.',
+      },
+    ],
+  },
+  'openai-gpt-6-1-sol': {
+    description:
+      'GPT-6.1 Sol reasons across code, desktop screenshots and project documentation for multi-step development tasks.',
+    seo: {
+      title: 'GPT-6.1 Sol API Pricing & Specs | CodeToken',
+      description:
+        'Find GPT-6.1 Sol API limits, cache prices and examples for planning upgrades and reviewing changes.',
+    },
+    uses: [
+      'Identify dependencies before a library upgrade.',
+      'Review a patch against a screenshot of the expected result.',
+    ],
+    faq: [
+      {
+        question: 'Does the API use the same context limit as the app?',
+        answer:
+          'The figures here apply to OpenAI’s API. Codex and ChatGPT can set different defaults for subscription use.',
+      },
+    ],
+  },
+  'openai-gpt-6-sol': {
+    description:
+      'GPT-6 Sol is the original Sol release for coding and multi-step agent tasks. Its cache read price differs from later Sol versions.',
+    seo: {
+      title: 'GPT-6 Sol API Pricing & Specs | CodeToken',
+      description:
+        'Look up original GPT-6 Sol pricing and context limits before migrating an existing coding assistant to a later Sol release.',
+    },
+    uses: [
+      'Maintain an existing Sol-based build assistant.',
+      'Compare the cost of repeated project instructions before upgrading.',
+    ],
+    faq: [
+      {
+        question: 'Which price matters for repeated prompts?',
+        answer:
+          'Use the cached input line for tokens actually read from cache. Compare it with the corresponding line for the newer Sol version.',
+      },
+    ],
+  },
+  'openai-gpt-6-luna': {
+    description:
+      'GPT-6 Luna is designed for many small, well-defined decisions, such as tagging records or extracting fields.',
+    seo: {
+      title: 'GPT-6 Luna API Pricing & Specs | CodeToken',
+      description:
+        'Estimate GPT-6 Luna Standard token costs for large numbers of classification, routing and extraction requests.',
+    },
+    uses: [
+      'Route support tickets to the right queue.',
+      'Extract version numbers and affected platforms from bug reports.',
+    ],
+    faq: [
+      {
+        question: 'How should I estimate a batch of short tasks?',
+        answer:
+          'Choose the tier by the size of each request. Add token counts for requests in the same tier. Separate batch discounts are outside this Standard estimate.',
+      },
+    ],
+  },
+  'openai-gpt-6-cyber': {
+    description:
+      'GPT-6 Cyber is a specialized security model for organizations approved by OpenAI through Daybreak Red.',
+    seo: {
+      title: 'GPT-6 Cyber API Pricing & Specs | CodeToken',
+      description:
+        'Review GPT-6 Cyber organization access requirements, official Standard pricing and context tiers for approved teams.',
+    },
+    uses: [
+      'Organize defensive review findings into a remediation plan.',
+      'Summarize the evidence attached to a completed fix.',
+    ],
+    faq: [
+      {
+        question: 'Who can access GPT-6 Cyber?',
+        answer:
+          'OpenAI requires organization approval. Confirm eligibility with your account team before budgeting for use.',
+      },
+    ],
+  },
+  'openai-gpt-6-rosalind': {
+    description:
+      'GPT-6 Rosalind is a life sciences research model offered to approved organizations through OpenAI’s trusted access program.',
+    seo: {
+      title: 'GPT-6 Rosalind API Pricing & Specs | CodeToken',
+      description:
+        'Check GPT-6 Rosalind research access restrictions, promotional token pricing and cache rates for institutional planning.',
+    },
+    uses: [
+      'Organize references for a literature review.',
+      'Compare published summaries and flag disagreements for expert review.',
+    ],
+    faq: [
+      {
+        question: 'How long do the published rates apply?',
+        answer:
+          'OpenAI identifies the listed Rosalind rates as promotional through at least December 31, 2026. Recheck the official pricing page when planning later use.',
+      },
+    ],
+  },
+  'openai-gpt-live-1-2': {
+    description:
+      'GPT-Live-1.2 lets a voice assistant respond to what a caller shows on camera during an ongoing conversation.',
+    seo: {
+      title: 'GPT-Live-1.2 API Pricing & Specs | CodeToken',
+      description:
+        'Understand GPT-Live-1.2 session billing for audio, live camera sharing and standby, including when video charges apply.',
+    },
+    uses: [
+      'Guide a customer through controls visible on a device.',
+      'Describe a document held up to the camera.',
+    ],
+    faq: [
+      {
+        question: 'Should I add the audio rate to the video rate?',
+        answer:
+          'The video rate already includes audio. Count camera-on time at the combined rate and use the audio rate for the remaining active time.',
+      },
+    ],
+  },
+  'openai-gpt-live-1-1': {
+    description:
+      'GPT-Live-1.1 supports multilingual voice conversations in which the caller can speak while the assistant is talking.',
+    seo: {
+      title: 'GPT-Live-1.1 API Pricing & Specs | CodeToken',
+      description:
+        'Compare active and standby pricing for GPT-Live-1.1 and plan multilingual voice sessions with backend delegation.',
+    },
+    uses: [
+      'Build a multilingual appointment assistant.',
+      'Handle interruptions when a caller corrects a detail.',
+    ],
+    faq: [
+      {
+        question: 'What is included in the voice rate?',
+        answer:
+          'The rate covers voice session time. Account for delegated model work and external tool usage separately.',
+      },
+    ],
+  },
+  'openai-gpt-image-2-6-sunburst': {
+    description:
+      'GPT-Image-2.6 Sunburst focuses on detailed compositions and precise edits to existing images.',
+    seo: {
+      title: 'GPT-Image-2.6 Sunburst API Pricing & Specs | CodeToken',
+      description:
+        'Check GPT-Image-2.6 Sunburst prices for reference images, written prompts and generated artwork in detailed editing tasks.',
+    },
+    uses: [
+      'Prepare a detailed product illustration.',
+      'Refine an area marked on a reference image.',
+    ],
+    faq: [
+      {
+        question: 'How are reference images billed?',
+        answer:
+          'Reference images count as image input. Generated artwork counts as image output. The written instructions have their own text input rate.',
+      },
+    ],
+  },
+  'openai-gpt-image-2-6-flare': {
+    description:
+      'GPT-Image-2.6 Flare is intended for quick visual iterations when exploring several directions for the same design.',
+    seo: {
+      title: 'GPT-Image-2.6 Flare API Pricing & Specs | CodeToken',
+      description:
+        'Review GPT-Image-2.6 Flare token rates for rapid design iterations, including image edits and cached inputs.',
+    },
+    uses: [
+      'Explore alternative poster layouts.',
+      'Generate several color treatments for a product mockup.',
+    ],
+    faq: [
+      {
+        question: 'Is the output rate a fixed price per image?',
+        answer:
+          'OpenAI quotes a rate per million image tokens. Use actual output token counts to compare the cost of variations.',
+      },
+    ],
+  },
+  'anthropic-opus-5-5': {
+    description:
+      'Claude Opus 5.5 can carry a coding task through several rounds of implementation, test feedback and revision.',
+    seo: {
+      title: 'Claude Opus 5.5 API Pricing & Specs | CodeToken',
+      description:
+        'Review Claude Opus 5.5 API costs for extended coding work, including context limits, adaptive thinking and prompt caching.',
+    },
+    uses: [
+      'Plan a migration across dependent packages.',
+      'Investigate an intermittent test failure using logs from several runs.',
+    ],
+    faq: [
+      {
+        question: 'Can I disable thinking in Opus 5.5?',
+        answer:
+          'Adaptive thinking stays on. The model varies how much it reasons with the task.',
+      },
+    ],
+  },
+  'anthropic-sonnet-5-5': {
+    description:
+      'Claude Sonnet 5.5 balances response speed and reasoning for daily development, from reviewing a patch to checking a UI against a screenshot.',
+    seo: {
+      title: 'Claude Sonnet 5.5 API Pricing & Specs | CodeToken',
+      description:
+        'Check Claude Sonnet 5.5 API rates, tool selection limits and examples for everyday code reviews and UI debugging.',
+    },
+    uses: [
+      'Review a pull request for missing tests.',
+      'Turn a screenshot and bug report into a reproduction plan.',
+    ],
+    faq: [
+      {
+        question: 'Can I force Sonnet 5.5 to call a tool?',
+        answer:
+          'Forced tool choices with type any or tool are unsupported. Allow automatic selection and handle a response without a tool call.',
+      },
+    ],
+  },
+  'anthropic-haiku-5-5': {
+    description:
+      'Claude Haiku 5.5 suits high-volume work that needs quick responses, such as extracting fields and routing incoming messages.',
+    seo: {
+      title: 'Claude Haiku 5.5 API Pricing & Specs | CodeToken',
+      description:
+        'Compare Claude Haiku 5.5 rates on either side of the 100K input threshold and estimate batch extraction costs.',
+    },
+    uses: [
+      'Classify incoming tickets by department.',
+      'Extract order references from a batch of emails.',
+    ],
+    faq: [
+      {
+        question: 'Which price applies at exactly 100,000 input tokens?',
+        answer:
+          'The lower tier includes 100,000 input tokens. Choose the long tier when the prompt exceeds that threshold.',
+      },
+    ],
+  },
+  'anthropic-fable-5-2': {
+    description:
+      'Claude Fable 5.2 is designed for sustained reasoning on projects that require comparing many sources and revising a plan as evidence changes.',
+    seo: {
+      title: 'Claude Fable 5.2 API Pricing & Specs | CodeToken',
+      description:
+        'Explore Claude Fable 5.2 API pricing, context capacity and cache costs for long research and planning tasks.',
+    },
+    uses: [
+      'Reconcile conflicting requirements across design documents.',
+      'Track assumptions through a multi-stage research project.',
+    ],
+    faq: [
+      {
+        question: 'How does Fable 5.2 handle reasoning across a project?',
+        answer:
+          'Adaptive thinking is always active. Break a project into reviewable milestones and check the evidence at each stage.',
+      },
+    ],
+  },
+  'anthropic-mythos-5-2': {
+    description:
+      'Claude Mythos 5.2 is available to organizations verified by Anthropic for work that requires detailed analysis across large document sets.',
+    seo: {
+      title: 'Claude Mythos 5.2 API Pricing & Specs | CodeToken',
+      description:
+        'Review Claude Mythos 5.2 organization requirements, API rates and context limits before planning a document review.',
+    },
+    uses: [
+      'Compare implementation plans across teams.',
+      'Check a proposed architecture against documented constraints.',
+    ],
+    faq: [
+      {
+        question: 'Who can access Mythos 5.2?',
+        answer:
+          'Anthropic limits access to verified organizations. Confirm eligibility with Anthropic before planning a rollout.',
+      },
+    ],
+  },
   'openai-gpt-5-5': {
     description:
       'Use GPT-5.5 in Codex for reasoning across code, tests and design documents. Its input length determines the official pricing tier.',

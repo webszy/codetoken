@@ -1,8 +1,8 @@
-<!-- source-sha256: 7f658fc443119c5b9b59f4aad7cf89e1842c504044f9d77714199118aa4f3d7f -->
+<!-- source-sha256: b9719236f851b375478cd29323ed435e139cd35d6b07ca108122774b4327ef2d -->
 
 ## 查找密钥有权调用的模型 {#find-a-model-for-your-key}
 
-[模型目录](/models)列出 CodeToken 指南提到的版本。请在 API 平台核对当前密钥和计费分组可用的模型。某个服务商已收录，并不足以确定每种客户端都能使用其整个模型系列。
+[模型目录](/models)展示官方新版本和 [CodeToken 已收录的模型](/models?availability=available)。服务商官方模型 ID 不能直接当作已核验的网关请求 ID。请在 API 平台核对当前密钥和计费分组可用的模型。某个服务商已收录，并不足以确定每种客户端都能使用其整个模型系列。
 
 ## 选择请求使用的模型 ID {#choose-a-request-identifier}
 

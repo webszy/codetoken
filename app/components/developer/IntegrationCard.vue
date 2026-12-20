@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { getProviders } from '~/lib/catalog'
-import { hasSetupGuide, integrationPath } from '~/lib/developer-directory'
+import type { PageLink } from '~/lib/seo'
 import type { Integration } from '~/types/developer'
 const { toolStatuses } = useSiteCopy()
-const props = defineProps<{ tool: Integration }>()
+const props = defineProps<{ tool: Integration & { guides: PageLink[] } }>()
 const suppliers = computed(() => getProviders().filter((p) => props.tool.supportedProviderIds.includes(p.id)))
 </script>
 <template>
@@ -24,7 +24,7 @@ const suppliers = computed(() => getProviders().filter((p) => props.tool.support
         <dd>
           {{
             suppliers.map((p) => p.name).join(', ') ||
-            (tool.status === 'supported' ? $t('guides.keyModels') : $t('common.unknown'))
+            (tool.status === 'supported' || tool.status === 'documented' ? $t('guides.keyModels') : $t('common.unknown'))
           }}
         </dd>
       </div>
@@ -33,14 +33,7 @@ const suppliers = computed(() => getProviders().filter((p) => props.tool.support
         <dd>{{ tool.compatibility }}</dd>
       </div>
     </dl>
-    <PublishedLink
-      v-if="hasSetupGuide(tool)"
-      :to="integrationPath(tool)"
-      class="ct-link"
-      :aria-label="$t('guides.viewName', { name: tool.name })"
-    >
-      {{ $t('guides.viewGuide') }}
-    </PublishedLink>
+    <ToolGuideLinks v-if="tool.guides.length" :guides="tool.guides" :name="tool.name" />
     <span v-else class="ct-muted text-sm">{{ $t('guides.pending') }}</span>
   </article>
 </template>

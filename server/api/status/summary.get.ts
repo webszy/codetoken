@@ -6,7 +6,7 @@ import { getStatusSummary } from '../../services/status/aggregate.ts'
 // A constant cache key also keeps visitor query strings and headers out of all source requests.
 export default defineEventHandler(async (event) => {
   const edge = (globalThis as { caches?: { default?: Cache } }).caches?.default
-  const key = `${site.url}/api/status/summary?schema=1`
+  const key = `${site.url}/api/status/summary?schema=1&gateway=${statusPolicy.gateway.enabled}`
   const cacheControl = `public, max-age=0, s-maxage=${statusPolicy.edgeSeconds}, must-revalidate`
   setResponseHeader(event, 'Cache-Control', cacheControl)
   setResponseHeader(event, 'X-Robots-Tag', 'noindex')

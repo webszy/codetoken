@@ -4,11 +4,11 @@ export const toolCategories: Record<IntegrationCategory, string> = {
   'coding-agent': 'AI Coding Agents',
   editor: 'Code Editors',
   extension: 'IDE Extensions',
-  sdk: 'SDKs & Libraries',
   client: 'API Clients',
 }
 export const toolStatuses: Record<IntegrationStatus, string> = {
   supported: 'Supported',
+  documented: 'Guide available',
   experimental: 'Experimental',
   'coming-soon': 'Coming Soon',
   unavailable: 'Unavailable',
@@ -25,7 +25,7 @@ export const developerPages = {
   integrations: {
     title: 'AI Coding Tool Integrations | CodeToken',
     description:
-      'Connect supported AI coding tools to CodeToken with simple API configuration and flexible token-based pricing.',
+      'Set up Codex App and Claude Code with CC Switch or Magpie, or follow the Codex CLI and Cherry Studio guides.',
   },
   calculator: {
     title: 'AI API Token Cost Calculator | CodeToken',

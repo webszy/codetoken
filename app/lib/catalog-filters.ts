@@ -31,7 +31,7 @@ export function filterCatalog(rows: CatalogRow[], filters: CatalogFilters) {
       (filters.availability === 'all' || gatewayAvailability(model, provider) === filters.availability) &&
       (filters.capability === 'all' || model.nativeCapabilities?.includes(filters.capability)) &&
       (!term ||
-        [model.name, model.slug, model.apiModelId].some((value) => value?.toLowerCase().includes(term))),
+        [model.name, model.slug, model.apiModelId, model.release?.nativeId].some((value) => value?.toLowerCase().includes(term))),
   )
   if (filters.sort === 'catalog') return matches
   const sort = filters.sort

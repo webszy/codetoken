@@ -89,6 +89,15 @@ test('registry validation rejects collisions, broken relations, invalid prices, 
     s.models[0].listingSourceUrl = ''
   }, /documented/)
   invalid((s) => {
+    s.models.find(m => m.release).apiModelId = 'unverified'
+  }, /provider release/)
+  invalid((s) => {
+    s.models.find(m => m.release).release.date = '2027-01-01'
+  }, /provider release/)
+  invalid((s) => {
+    s.pricing.find(q => q.media).calculation = 'linear'
+  }, /media rates/)
+  invalid((s) => {
     s.pricing[0].modelId = 'missing'
   }, /Invalid pricing tier/)
   invalid((s) => {
@@ -221,7 +230,7 @@ test('both GPT context tiers resolve their own official cache-read rate', () => 
 })
 
 test('Astra retains its official cache-write windows without publishing a gateway model or discount', () => {
-  assert.equal(getModelBySlug(homePricingModel.slug), undefined)
+  assert.equal(getModelBySlug(homePricingModel.slug), homePricingModel)
   const quotes = getModelPricing(homePricingModel.id)
   assert.deepEqual(quotes.map(quote => quote.scopeKey), ['astra-short', 'astra-long'])
   assert.deepEqual(quotes.map(quote => {
@@ -271,4 +280,35 @@ test('SEO and sitemap include each publication once and omit query states, mock 
   )['@graph']
   assert.equal(graph[0].itemListElement.at(-1).item, `${site.url}/models`)
   assert.equal(graph[1].itemListElement.length, getModels().length)
+})
+
+test('autumn 2026 releases are searchable by native ID without implying gateway access', () => {
+  const recent = getModels().filter(m => m.release && m.release.date >= '2026-09-20' && m.release.date <= '2026-12-20')
+  assert.equal(recent.filter(m => m.providerId === 'openai').length, 13)
+  assert.equal(recent.filter(m => m.providerId === 'anthropic').length, 5)
+  assert.equal(new Set(queries({ availability: 'available' }).map(r => r.model.id)).size, 6)
+  for (const model of recent) {
+    assert.ok(queries({ q: model.release.nativeId }).some(r => r.model === model))
+    assert.equal(model.status, 'unknown')
+    assert.equal(model.apiModelId, undefined)
+    assert.ok(getModelPricing(model.id).length > 0)
+    for (const row of getEffectivePricing(model.id)) {
+      assert.deepEqual(row.rates.effective, {})
+      assert.equal(row.rates.comparable, false)
+    }
+  }
+})
+
+test('Haiku has two price tiers and media charges cannot be estimated as text tokens', () => {
+  const tiers = getModelPricing('anthropic-haiku-5-5')
+  assert.deepEqual(tiers.map(q => [q.scopeKey, q.official.input, q.official.output]), [
+    ['haiku-short', 0.1, 0.5], ['haiku-long', 0.5, 2.5],
+  ])
+  const media = catalog.filter(row => row.quote?.media)
+  assert.equal(media.length, 4)
+  for (const { rates, quote } of media) {
+    assert.equal(quote.unit, quote.media.kind === 'live' ? 'MINUTE' : '1M_TOKENS')
+    assert.equal(rates.linear, false)
+    assert.equal(usageToCost(rates, { input: 1000, output: 500 }), null)
+  }
 })

@@ -2,15 +2,21 @@
 import { modelPath, providerPath, type CatalogRow } from '~/lib/catalog'
 const { labels, scopeCopy } = useSiteCopy()
 const { formatNumber, formatUsd } = useSiteFormat()
-defineProps<{ rows: CatalogRow[] }>()
+const props = defineProps<{ rows: CatalogRow[] }>()
+const units = computed(() => {
+  const live = props.rows.filter(row => row.quote?.unit === 'MINUTE').length
+  if (!live) return labels.unit
+  if (live === props.rows.length) return scopeCopy.live!.label
+  return `${labels.unit} · GPT-Live · ${scopeCopy.live!.label}`
+})
 </script>
 
 <template>
   <div v-if="rows.length" class="price-panel">
-    <span class="ct-kicker">{{ labels.unit }}</span>
+    <span class="ct-kicker">{{ units }}</span>
     <div class="table-scroll" tabindex="0" role="region" :aria-label="$t('pricing.comparison')">
       <table class="catalog-table comparison-table">
-        <caption class="sr-only">{{ $t('pricing.tableCaption') }} {{ labels.unit }}</caption>
+        <caption class="sr-only">{{ $t('pricing.tableCaption') }} {{ units }}</caption>
         <thead>
           <tr>
             <th
@@ -38,19 +44,24 @@ defineProps<{ rows: CatalogRow[] }>()
               </small>
               <small v-if="row.quote">{{ scopeCopy[row.quote.scopeKey]?.label }}</small>
             </th>
-            <td>{{ formatUsd(row.rates.official.input) }}</td>
-            <td>{{ formatUsd(row.rates.official.output) }}</td>
-            <td>{{ formatUsd(row.rates.effective.input) }}</td>
-            <td>{{ formatUsd(row.rates.effective.output) }}</td>
-            <td>
-              {{
-                row.rates.uniformMultiplier == null
-                  ? row.rates.comparable
-                    ? labels.byKind
-                    : '—'
-                  : `${formatNumber(row.rates.uniformMultiplier, 4)}×`
-              }}
+            <td v-if="row.quote?.media" colspan="5">
+              <PublishedLink class="ct-link" :to="modelPath(row.model) + '#rates'">{{ $t('pricing.view') }} →</PublishedLink>
             </td>
+            <template v-else>
+              <td>{{ formatUsd(row.rates.official.input) }}</td>
+              <td>{{ formatUsd(row.rates.official.output) }}</td>
+              <td>{{ formatUsd(row.rates.effective.input) }}</td>
+              <td>{{ formatUsd(row.rates.effective.output) }}</td>
+              <td>
+                {{
+                  row.rates.uniformMultiplier == null
+                    ? row.rates.comparable
+                      ? labels.byKind
+                      : '—'
+                    : `${formatNumber(row.rates.uniformMultiplier, 4)}×`
+                }}
+              </td>
+            </template>
           </tr>
           <tr>
             <td colspan="6" class="rate-details">

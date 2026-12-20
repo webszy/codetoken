@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { integrations } from '~/data/integrations'
 import { getProviders } from '~/lib/catalog'
-import { filterIntegrations, getIndexableIntegrations, integrationPath } from '~/lib/developer-directory'
+import { filterIntegrations } from '~/lib/developer-directory'
 const { developerPages, toolCategories, toolStatuses } = useSiteCopy()
 const { homeCrumb, integrationsCrumb } = useNavigationCrumbs()
-const { localizeTool } = useDeveloperDirectory()
+const { toolCard } = useDeveloperDirectory()
 const crumbs = [homeCrumb, integrationsCrumb]
 const route = useRoute()
 const router = useRouter()
@@ -24,7 +24,7 @@ watch(filters, () => {
   void router.replace({ path: route.path, query, hash: route.hash })
 })
 const results = computed(() =>
-  filterIntegrations(filters.q, filters.category, filters.provider, filters.status).map(localizeTool),
+  filterIntegrations(filters.q, filters.category, filters.provider, filters.status).map(toolCard),
 )
 const categories = Object.entries(toolCategories).filter(([id]) =>
   integrations.some((t) => t.category === id),
@@ -42,7 +42,7 @@ const clear = () => Object.assign(filters, { q: '', category: '', provider: '', 
 usePageSeo(
   developerPages.integrations,
   crumbs,
-  getIndexableIntegrations().map((t) => ({ name: t.name, path: integrationPath(t) })),
+  integrations.flatMap(tool => toolCard(tool).guides),
 )
 </script>
 <template>

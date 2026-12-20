@@ -12,8 +12,12 @@ export interface ModelPricing {
   /** Opt in only when this tier represents the same standard service and billing group. */
   comparisonGroup?: 'standard'
   currency: 'USD'
-  unit: '1M_TOKENS'
+  unit: '1M_TOKENS' | 'MINUTE'
   official: TokenPrices
+  /** Separate units and modalities must never be priced as ordinary text tokens. */
+  media?:
+    | { kind: 'live'; audio: number; video?: number; standby: number }
+    | { kind: 'image'; textInput: number; cachedText: number; imageInput: number; cachedImage: number; imageOutput: number }
   basis: 'confirmed' | 'mock' | 'pending'
   multiplier?: number
   /** The multiplier only applies to the token kinds covered by its source. */

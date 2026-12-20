@@ -7,6 +7,7 @@ import {
   getProviders,
   isAvailable,
   modelPath,
+  newestFirst,
   providerPath,
 } from '~/lib/catalog'
 const { availabilityText, providerText } = useSiteCopy()
@@ -15,7 +16,7 @@ definePageMeta({ key: (route) => route.path })
 const provider = getProviderBySlug(String(useRoute().params.slug))
 if (!provider) throw createError({ statusCode: 404, statusMessage: 'Provider not found', fatal: true })
 const copy = providerText[provider.id]
-const models = getModelsByProvider(provider.id)
+const models = getModelsByProvider(provider.id).sort(newestFirst)
 const available = models.filter(isAvailable)
 const families = [...new Set(available.map((m) => m.family))].join(' / ')
 const rows = catalog.filter((row) => row.provider.id === provider.id)

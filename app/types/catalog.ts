@@ -1,7 +1,7 @@
 import type { LocalePublication } from '../../shared/locales.ts'
 export type Availability = 'available' | 'coming-soon' | 'unavailable' | 'unknown'
 export type ProviderId = 'openai' | 'anthropic' | 'deepseek'
-export type Capability = 'reasoning' | 'tools' | 'streaming' | 'vision' | 'structured-output'
+export type Capability = 'reasoning' | 'tools' | 'streaming' | 'vision' | 'structured-output' | 'image-generation' | 'voice' | 'audio-input' | 'video-input'
 
 export interface Provider {
   locales?: LocalePublication
@@ -26,6 +26,7 @@ export interface Model {
   providerId: ProviderId
   name: string
   description?: string
+  release?: { nativeId: string; date: string; sourceUrl: string }
   apiModelId?: string
   status: Availability
   /** Only features verified on the gateway belong here. */

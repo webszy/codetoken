@@ -18,7 +18,7 @@ export const home = {
     copy: 'Copy endpoint',
     copied: 'Copied!',
     copyFailed: 'Select and copy the endpoint',
-    clients: 'Verified setup',
+    clients: 'Setup guides',
     otherTools: 'Other coding tools',
     gateway: 'API Gateway',
     providers: 'Model providers',
@@ -78,7 +78,7 @@ export const home = {
     },
     status: {
       title: 'Service visibility',
-      description: 'Check gateway availability separately from upstream provider status.',
+      description: 'Check official API status and incident reports from AI providers.',
     },
   },
   models: { eyebrow: 'AI providers', title: 'Explore the', accent: 'model families.' },
@@ -122,6 +122,18 @@ export const home = {
 } as const
 
 export const scopeCopy: Record<string, { label: string; note: string }> = {
+  'haiku-short': {
+    label: 'Standard · ≤100K input', note: 'Global Claude API rates for prompts with up to 100,000 tokens.',
+  },
+  'haiku-long': {
+    label: 'Long · >100K input', note: 'Above 100,000 prompt tokens, the higher rates apply to both input and output.',
+  },
+  live: {
+    label: 'Official USD per minute', note: 'Billed by the second. Where supported, the video rate includes audio. Backend model and tool charges are separate.',
+  },
+  image: {
+    label: 'Official USD per 1M tokens', note: 'Standard image generation and editing rates. Count text and image tokens separately.',
+  },
   'astra-short': {
     label: 'Short · ≤272K input', note: 'Standard rates for requests with up to 272,000 input tokens.',
   },

@@ -30,7 +30,7 @@ function move(event: KeyboardEvent, index: number) {
 <template>
   <section class="catalog-section">
     <h2>{{ t.availability }}</h2>
-    <div class="catalog-empty"><h3>{{ t.gateway }} · {{ t.noAvailability }}</h3><p>{{ t.gatewayHistory }}</p></div>
+    <div class="catalog-empty"><h3>{{ t.gatewayHistory }}</h3><StatusIndicator state="development" /></div>
     <article v-for="{ id, range, source, series } in records" :key="id" class="ct-card status-history-card">
       <h3 class="status-subhead">{{ t.officialHistory }}</h3>
       <p class="status-meta">{{ t.historyScope }}</p>

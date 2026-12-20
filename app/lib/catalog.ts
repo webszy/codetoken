@@ -52,6 +52,10 @@ export function validateCatalog(source: CatalogSource, brands: Provider[]) {
     'gateway model alias',
   )
   unique(
+    source.models.flatMap((m) => m.release ? [`${m.providerId}/${m.release.nativeId}`] : []),
+    'provider model ID',
+  )
+  unique(
     source.pricing.map((q) => q.id),
     'quote ID',
   )
@@ -78,6 +82,11 @@ export function validateCatalog(source: CatalogSource, brands: Provider[]) {
       throw new Error(`Missing gateway source for ${p.id}`)
   }
   for (const model of source.models) {
+    if (model.release && (
+      !model.release.nativeId.trim() || !validDate(model.release.date) || model.release.date > source.updatedAt ||
+      !sourceUrl(model.release.sourceUrl) || !sourceUrl(model.specUrl) ||
+      (!model.listingSourceUrl && (model.status !== 'unknown' || model.apiModelId || model.capabilities?.length))
+    )) throw new Error(`Invalid provider release ${model.id}`)
     if (!brandIds.has(model.providerId) || !pathSegment.test(model.slug))
       throw new Error(`Invalid model ${model.id}`)
     if (
@@ -92,11 +101,14 @@ export function validateCatalog(source: CatalogSource, brands: Provider[]) {
     if (
       !modelProviders.has(q.modelId) ||
       q.currency !== 'USD' ||
-      q.unit !== '1M_TOKENS' ||
+      q.unit !== (q.media?.kind === 'live' ? 'MINUTE' : '1M_TOKENS') ||
       (q.calculation !== undefined && !['linear', 'nonlinear'].includes(q.calculation)) ||
       !Object.hasOwn(scopeCopy, q.scopeKey)
     )
       throw new Error(`Invalid pricing tier ${q.id}`)
+    if (q.media && (q.calculation !== 'nonlinear' || q.scopeKey !== q.media.kind ||
+      Object.keys(q.official).length || Object.entries(q.media).some(([k, v]) => k !== 'kind' && !validRate(v))))
+      throw new Error(`Invalid media rates ${q.id}`)
     const rates = [q.official, q.effectiveOverride, q.multipliers]
     for (const priceMap of rates) {
       for (const [kind, rate] of Object.entries(priceMap ?? {})) {
@@ -145,11 +157,12 @@ export function isPublishableModel(model: Model) {
     catalogSource.mode === 'live' &&
     model.publish !== false &&
     sourceUrl(model.specUrl) &&
-    sourceUrl(model.listingSourceUrl) &&
+    (sourceUrl(model.listingSourceUrl) || (model.status === 'unknown' && sourceUrl(model.release?.sourceUrl))) &&
     catalogSource.models.some(record => record.id === model.id && record.slug === model.slug)
   )
 }
 export const getModels = () => catalogSource.models.filter(isPublishableModel)
+export const newestFirst = (a: Model, b: Model) => (b.release?.date ?? '').localeCompare(a.release?.date ?? '')
 export const getModelBySlug = (slug: string) => getModels().find((model) => model.slug === slug)
 export const getModelsByProvider = (id: ProviderId) => getModels().filter((model) => model.providerId === id)
 export const getModelPricing = (id: string) => catalogSource.pricing.filter((quote) => quote.modelId === id)

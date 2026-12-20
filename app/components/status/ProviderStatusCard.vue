@@ -14,16 +14,19 @@ defineProps<{ provider: Provider; report?: ProviderReport }>()
     </header>
     <section class="service-block">
       <h4>{{ t.access }}</h4>
-      <StatusIndicator :state="report?.access.status" :freshness="report?.access.source.freshness" />
-      <p v-if="report?.access.requestCount == null" class="status-meta">{{ t.noAccess }}</p>
-      <dl class="status-facts">
-        <div v-if="report?.access.requestCount != null"><dt>{{ t.samples }}</dt><dd>{{ formatNumber(report.access.requestCount, 0) }}</dd></div>
-        <div v-if="report?.access.successRatePercent != null"><dt>{{ t.success }}</dt><dd>{{ formatNumber(report.access.successRatePercent) }}%</dd></div>
-        <div v-if="report?.access.averageTTFTMs != null"><dt>{{ t.ttft }}</dt><dd>{{ formatNumber(report.access.averageTTFTMs) }} ms</dd></div>
-        <div v-if="report?.access.averageLatencyMs != null"><dt>{{ t.latency }}</dt><dd>{{ formatNumber(report.access.averageLatencyMs) }} ms</dd></div>
-        <div v-if="report?.access.windowSeconds != null"><dt>{{ t.window }}</dt><dd>{{ formatNumber(report.access.windowSeconds, 0) }} {{ t.seconds }}</dd></div>
-      </dl>
-      <SourceTime :label="t.updated" :value="report?.access.source.observedAt ?? report?.access.source.lastSuccessfulFetchAt" />
+      <StatusIndicator v-if="!report?.access.source.url" state="development" />
+      <template v-else>
+        <StatusIndicator :state="report.access.status" :freshness="report.access.source.freshness" />
+        <p v-if="report.access.requestCount == null" class="status-meta">{{ t.noAccess }}</p>
+        <dl class="status-facts">
+          <div v-if="report.access.requestCount != null"><dt>{{ t.samples }}</dt><dd>{{ formatNumber(report.access.requestCount, 0) }}</dd></div>
+          <div v-if="report.access.successRatePercent != null"><dt>{{ t.success }}</dt><dd>{{ formatNumber(report.access.successRatePercent) }}%</dd></div>
+          <div v-if="report.access.averageTTFTMs != null"><dt>{{ t.ttft }}</dt><dd>{{ formatNumber(report.access.averageTTFTMs) }} ms</dd></div>
+          <div v-if="report.access.averageLatencyMs != null"><dt>{{ t.latency }}</dt><dd>{{ formatNumber(report.access.averageLatencyMs) }} ms</dd></div>
+          <div v-if="report.access.windowSeconds != null"><dt>{{ t.window }}</dt><dd>{{ formatNumber(report.access.windowSeconds, 0) }} {{ t.seconds }}</dd></div>
+        </dl>
+        <SourceTime :label="t.updated" :value="report.access.source.observedAt ?? report.access.source.lastSuccessfulFetchAt" />
+      </template>
     </section>
     <section class="service-block">
       <h4>{{ t.official }}</h4>

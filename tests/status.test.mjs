@@ -42,7 +42,7 @@ const testUpstreams = new Map([
   } }],
   [`https://status.deepseek.com/api/status-page/${deepPage}/change/list`, { data: { items: [{ change_id: 123, page_id: deepPage, title: 'Scoped change', type: 'incident', status: 'resolved', start_at_seconds: baseTime / 1000 - 900, close_at_seconds: baseTime / 1000 - 600, updates: [] }] } }],
 ])
-function setup(upstreams = testUpstreams) {
+function setup(upstreams = testUpstreams, gatewayEnabled) {
   let now = baseTime
   const calls = new Map()
   const broken = new Set()
@@ -54,8 +54,24 @@ function setup(upstreams = testUpstreams) {
     const raw = upstreams.get(key)
     return typeof raw === 'string' ? raw : JSON.stringify(raw)
   }
-  return { run: createStatusService({ get, clock: () => now }), calls, broken, advance: ms => { now += ms } }
+  return { run: createStatusService({ get, clock: () => now }, gatewayEnabled), calls, broken, advance: ms => { now += ms } }
 }
+
+test('default status reads skip gateway telemetry and preserve official reports across refreshes', async () => {
+  const s = setup()
+  for (let i = 0; i < 2; i++) {
+    const summary = await s.run()
+    assert.ok(isStatusSummary(summary))
+    assert.equal(s.calls.has(gatewayFeedUrl), false)
+    assert.equal(summary.gateway.source.url, null)
+    assert.equal(summary.gateway.source.fetchedAt, null)
+    assert.deepEqual(summary.gateway.metrics, [])
+    assert.ok(summary.providers.every(p => p.official.source.freshness === 'fresh'))
+    assert.ok(summary.providers[0].active.items.length)
+    assert.ok(summary.providers[2].availability.data)
+    s.advance(statusPolicy.official.ttlMs)
+  }
+})
 
 test('legacy JSON-only adapter keeps counts, precision, units, window samples and a real zero distinct from missing', () => {
   const byId = overview => Object.fromEntries(parseGateway(gateway(overview)).data.metrics.map(m => [m.id, m]))
@@ -79,7 +95,7 @@ test('legacy JSON-only adapter keeps counts, precision, units, window samples an
 })
 
 test('A and B · gateway verdict, provider-native outage and CodeToken route failure stay independent', async () => {
-  const snapshot = await setup().run()
+  const snapshot = await setup(testUpstreams, true).run()
   assert.ok(isStatusSummary(snapshot))
   const deep = snapshot.providers.find(p => p.providerId === 'deepseek')
   snapshot.gateway.status = 'operational'
@@ -114,7 +130,7 @@ test('C and E · timeouts preserve successful source times, allow partial result
   assert.equal((await s.run()).providers[0].official.source.freshness, 'fresh')
 })
 test('D and G · no telemetry or no route samples cannot produce availability or success', async () => {
-  const s = setup()
+  const s = setup(testUpstreams, true)
   s.broken.add(gatewayFeedUrl)
   const r = await s.run()
   assert.deepEqual(r.gateway.metrics, [])
@@ -288,7 +304,7 @@ test('OpenAI retains each active incident’s source and last success across ind
   assert.deepEqual(recovered.items, [])
 })
 test('overlapping homepage, SSR and manual reads coalesce and each source uses its own TTL', async () => {
-  const s = setup()
+  const s = setup(testUpstreams, true)
   await Promise.all(Array.from({ length: 8 }, () => s.run()))
   assert.equal(s.calls.size, testUpstreams.size)
   assert.ok([...s.calls.values()].every(n => n === 1))
@@ -301,7 +317,7 @@ test('overlapping homepage, SSR and manual reads coalesce and each source uses i
   assert.equal(s.calls.get('https://status.openai.com/feed.atom'), 2)
 })
 test('old telemetry re-fetched successfully still expires by observation time; official silence ages by fetch time', async () => {
-  const s = setup()
+  const s = setup(testUpstreams, true)
   const first = await s.run()
   assert.equal(first.providers[0].official.source.freshness, 'fresh')
   s.advance(statusPolicy.gateway.staleMs)

@@ -1,8 +1,8 @@
 import type { LocalePublication } from '../../shared/locales.ts'
 import type { ProviderId } from './catalog.ts'
 
-export type IntegrationStatus = 'supported' | 'experimental' | 'coming-soon' | 'unavailable' | 'unknown'
-export type IntegrationCategory = 'coding-agent' | 'editor' | 'extension' | 'sdk' | 'client'
+export type IntegrationStatus = 'supported' | 'documented' | 'experimental' | 'coming-soon' | 'unavailable' | 'unknown'
+export type IntegrationCategory = 'coding-agent' | 'editor' | 'extension' | 'client'
 export interface Integration {
   locales?: LocalePublication
   id: string
@@ -19,6 +19,8 @@ export interface Integration {
   sourceUrl?: string
   verifiedAt?: string
   guideId?: string
+  guideName?: string
+  setupDocId?: string
   relatedDocIds: string[]
   indexable: boolean
 }
