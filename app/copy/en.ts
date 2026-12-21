@@ -15,7 +15,7 @@ const editorial = {
   faqItems, ...status,
   homeSeo: { title: site.title, description: site.description },
   articles: Object.fromEntries(docs.map(d => [d.id, { title: d.title, description: d.description }])),
-  clients: Object.fromEntries(integrations.map(t => [t.id, { description: t.description, compatibility: t.compatibility }])),
+  clients: Object.fromEntries(integrations.map(t => [t.id, { name: t.name, description: t.description, compatibility: t.compatibility }])),
 }
 type TextShape<T> = T extends string ? string : T extends readonly (infer U)[] ? TextShape<U>[] : { -readonly [K in keyof T]: TextShape<T[K]> }
 export type Editorial = TextShape<typeof editorial>

@@ -20,6 +20,33 @@ pnpm preview
 
 浏览器验收包括桌面和窄屏导航、工具与模型筛选、价格排序、复制代码及计算结果、按正文搜索文档、页内目录和翻篇、计价档位与单位切换、预选模型，以及控制台和 hydration 检查。
 
+## Cloudflare Workers 部署
+
+生产 Worker 为 `codetoken-home-v2`。根目录的 `cloudflare.config.ts` 管理 `codetoken.cloud`、`www.codetoken.cloud`、运行时兼容选项和静态资源路由。两个域名共用同一版本，关闭 workers.dev 和预览 URL。日常更新保留现有域名绑定，无需删除 DNS。正式索引仍关闭。
+
+首次使用先执行 `pnpm install --frozen-lockfile`。项目已锁定 Cloudflare CLI 版本。在项目根目录运行以下命令。
+
+```bash
+pnpm exec cf auth login       # 本机首次登录
+pnpm exec cf auth whoami      # 核对当前账户
+pnpm run deploy:dry-run       # 重新构建并检查上传包，不发布
+pnpm run deploy               # 重新构建并发布到两个域名
+```
+
+请保留 `run`，`pnpm deploy` 是 pnpm 自带的工作区命令。自动化环境通过受保护的环境变量提供 `CLOUDFLARE_API_TOKEN` 和 `CLOUDFLARE_ACCOUNT_ID`，不要将凭据提交到仓库。发布后检查两个域名的中英文首页、`/status` 和 `/api/status/summary`，并记录 CLI 返回的版本 ID。
+
+`pnpm run build:cf` 按 Nitro 的 `cloudflare_module` 预设构建。`scripts/build-cloudflare.mjs` 将服务端模块和静态资源打包到 `.cloudflare/output/`，排除 source map，添加 `/index.html` 到 `/` 的 301 规则。部署脚本用 `cf deploy --prebuilt` 上传该产物。默认的 `pnpm build` 仍生成 Node 预览，两种构建会覆盖同一个 `.output/` 目录。
+
+本地验证可运行 `pnpm run build:cf` 后执行 `pnpm run preview:cf`，用 Miniflare 在 `http://127.0.0.1:8787` 预览最近的 Workers 构建。可用 `PORT` 更改预览端口。在另一个终端运行以下验收命令。
+
+```bash
+export CODETOKEN_TEST_ORIGIN=http://127.0.0.1:8787
+pnpm test:ssr
+pnpm audit:routes
+pnpm audit:seo
+pnpm audit:business
+```
+
 ## 已发布的中英文页面
 
 | 页面 | 路径 |
@@ -39,12 +66,12 @@ pnpm preview
 | 系统状态中心 | `/status` |
 | 文档中心 | `/docs` |
 | 入门与身份验证 | `/docs/getting-started`、`/docs/authentication` |
-| 本地客户端配置 | `/docs/codex-app`、`/docs/claude-code`，分别介绍 CC Switch 和 Magpie |
+| 本地客户端配置 | `/docs/codex-app`、`/docs/claude-code`、`/docs/deepseek-harness`、`/docs/hermes-agent` |
 | API 地址及模型选择 | `/docs/base-url`、`/docs/supported-models` |
 | 计费与用量 | `/docs/billing/pricing`、`/docs/billing/token-usage` |
 | 请求错误与客户端排错 | `/docs/errors`、`/docs/troubleshooting` |
 
-表中列出全部 47 个英文 URL。每个 URL 都有对应的简体中文版本，中文首页为 `/zh`，其余路径使用 `/zh` 前缀，合计 94 个页面。首页、页头和页脚链接到 `/status`。供应商页和模型页链接到对应状态卡片。Phase 4 的接入指南、端点参考、预选计算器和计费文档继续使用已有路径。
+表中列出全部 49 个英文 URL。每个 URL 都有对应的简体中文版本，中文首页为 `/zh`，其余路径使用 `/zh` 前缀，合计 98 个页面。首页、页头和页脚链接到 `/status`。供应商页和模型页链接到对应状态卡片。Phase 4 的接入指南、端点参考、预选计算器和计费文档继续使用已有路径。
 
 ## 数据来源与核验范围
 
@@ -69,7 +96,7 @@ pnpm preview
 
 ## 公共组件、SSR 和国际化
 
-- 首页 `#advantage` 使用 `app/data/verified-catalog.ts` 中 GPT-6.3 Astra 的 OpenAI Standard 价，短、长上下文分别计价，包含 30 分钟和 12 小时缓存写入。首页和详情页共用报价，CodeToken 接入和渠道价待确认。[OpenAI 模型定价](https://developers.openai.com/api/docs/models/gpt-6.3-astra)
+- 首页 `#advantage` 使用 `app/data/verified-catalog.ts` 中 GPT-6.3 Astra 的 OpenAI Standard 价，短、长上下文分别计价，包含 30 分钟和 12 小时缓存写入。首页与详情页共用官方报价。首页另按 `homePricingEstimateMultiplier` 暂估 CodeToken 单价，仅用于该表对比。接入和正式渠道价仍待确认。[OpenAI 模型定价](https://developers.openai.com/api/docs/models/gpt-6.3-astra)
 - `PageHero`、`PageBreadcrumb`、`ProviderLogo`、`ProviderCard` 和 `ModelCard` 共用 NexAgent 的字体、容器、圆角和设计变量。`PricingTable`、`TokenRateTable` 和 `CalculatorWorkspace` 同时服务首页和业务页面，`PricingSummary` 在定价页展示已核验的对比。`CatalogFilters`、`AccessGuide`、`CopyBlock`、`CatalogFaq` 支撑动态模板。
 - 首页保留原有 Hero、Canvas、动效和 Section 顺序。价格页、目录页和详情页直接输出可读正文。表格补充信息可展开，窄屏可在表格内横向滚动。公共品牌资源和许可证位于 `public/assets/brands/`。
 - `app/lib/publication.ts` 汇总静态页面、供应商、发布模型、已核验客户端和已发布文档。预览预渲染中英文首页和详情，Pricing、Models、Integrations、Calculator、Status 在请求时 SSR。索引模式按请求域名输出 HTML。普通内链使用 `PublishedLink` 和 Nuxt i18n，外部 API 平台和官方资料保持原地址。
@@ -85,13 +112,16 @@ pnpm preview
 | Codex | 在 CC Switch 或 Magpie 中手动新增自定义 API 供应商，填写密钥、基础地址与模型 ID。指南列出 `gpt-5.5`、`gpt-5.4`。本机 CLI 接受 `exec --model`。 | 各分组的完整 wire URL、网关鉴权头、渠道级 streaming 与 tool calling。 |
 | Cherry Studio | 使用 OpenAI 格式，API Host 填 `https://api.codetoken.cloud`，在本地填密钥、同步可见模型并选择。 | 每把密钥与个别模型的映射依赖平台。目录没有静态绑定 GPT 或 Claude。 |
 | Claude Code | 接入目录直接链接 `/docs/claude-code`，介绍 CC Switch 直连与 Magpie 转发。 | “已有教程”仅表示提供配置步骤。鉴权字段、协议和精确模型 ID 需按计费分组核对。 |
+| DeepSeek Harness | [自定义模型 API](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/user/guide/providers.zh.md)、[可选社区插件](https://github.com/MarvekG/deepseek-harness-model-config)和 [Magpie 本地地址](https://usemagpie.ai/docs/integrate) 的配置见 `/docs/deepseek-harness`。 | 社区插件版本、分组协议与可用模型需在实际环境核对。 |
+| Hermes Agent | [官方说明](https://hermesagent.com/docs/integrations/providers#general-setup)提供 `hermes model` 和 `config.yaml` 两种自定义端点配置方式，见 `/docs/hermes-agent`。 | 当前示例要求分组支持 OpenAI 兼容 Chat Completions，模型 ID 由密钥决定。 |
+| Gemini、Google Antigravity | 首页与接入目录标为“尚未接入”，只链接工具官网。 | 不发布独立接入页，不绑定模型或供应商。 |
 
 `site.platformUrl` 管理所有 Get API Key 转化，`site.gatewayOrigin` 表示网关主机，`clientEndpoints` 记录自定义 API 的标准路径示例及客户端地址。Codex 的 Responses 基础地址通常含 `/v1`，Claude Code 的 Anthropic 兼容地址使用根地址，专用分组以实际配置为准。Codex 官方参考指明 Responses 是其 wire 协议，Cherry Studio 说明 OpenAI 格式聊天默认使用 `/v1/chat/completions`。站内 `/docs/base-url` 记录已核验的客户端行为。独立的 Responses、Chat Completions、Anthropic Messages HTTP 参考仍缺完整的网关请求证据；网关级错误码、限流规则与各模型流式和工具调用能力也待补。[CodeToken 使用指南](https://app.notion.com/p/webszy/CodeToken-38f306e2c52f80a8b056ca46d90111ff) · [Codex 配置](https://developers.openai.com/codex/config-reference/) · [Codex CLI](https://developers.openai.com/codex/noninteractive/) · [Cherry Studio 客户端配置](https://cherryai.com/docs/en/pre-basic/providers/)
 
 ## 文档与接入指南维护
 
 - `app/data/docs.ts` 维护稳定 ID、嵌套路由、分类、阅读顺序、英文元数据、核验日期与发布状态。中文元数据由 `app/copy/zh.json` 中同一 ID 提供。`app/data/integrations.ts` 维护工具身份、状态、明确的 Provider 和 Model 关联、核验来源、指南 ID 与相关文档。模型价格始终从原有 catalog 读取。
-- 首页和接入目录通过 `setupDocId` 读取 Codex App 与 Claude Code 的本地化标题、摘要和文档路径。独立教程由 `guideId` 管理，Codex 卡片另保留 CLI 入口。仅有文档的工具使用 `documented`，无需生成重复详情页。
+- 首页和接入目录通过 `setupDocId` 读取 Codex App、Claude Code、DeepSeek Harness 与 Hermes Agent 的本地化标题、摘要和文档路径。独立教程由 `guideId` 管理，Codex 卡片另保留 CLI 入口。仅有文档的工具使用 `documented`，无需生成重复详情页。
 - 添加一篇文章时，在对应注册表登记，再在 `content/{en,zh}/docs/<id>.md` 或 `content/{en,zh}/integrations/<guideId>.md` 编写正文。使用 H2/H3、表格、列表、链接、代码围栏和 `[!NOTE]`、`[!TIP]`、`[!WARNING]` 引用块。构建器识别少量具名值，如 `{{gatewayOrigin}}`、`{{cherryBaseUrl}}`、`{{model:openai-gpt-5-5}}`。提交可复制示例前核对真实客户端字段及来源。
 - `build/guide-content.ts` 和 Nuxt 模块在构建期使用 Markdown-it 与 Highlight.js。产物包含已发布正文、目录和小型全文索引，服务器运行时无需文件系统或数据库。`DocsShell`、`DocsNav`、`GuideBody`、`IntegrationCard`、`CopyBlock` 与 `CopyButton` 可用于后续同类页面。侧栏与翻篇按同一清单生成。
 - 搜索覆盖标题、描述及正文。`getPublishedDocs()`、`getIndexableDocs()` 和 `getIndexableIntegrations()` 区分可访问内容与 sitemap 候选。校验 ID/slug、模型所属供应商、相关文档、核验日期、内容文件与必要章节。预览同时输出 noindex、抓取限制及 sitemap 404。
@@ -101,7 +131,7 @@ pnpm preview
 - 四个入口共用 `CalculatorWorkspace`。支持模型与档位、Tokens/K/M、独立缓存分类、官方与渠道费用明细、预算预设、输入占比和复制结果。切换显示单位保留实际 token 数。金额在输出时统一格式化。对比条与节省额只在同一计费条件下显示。
 - `/calculator?model=gpt-5-4`、`/calculator?provider=deepseek` 和 `/calculator?mode=budget&budget=20` 均可直接访问。有效模型优先于冲突的供应商参数。非法或重复参数回退，缺少可用模型时显示空状态。分享入口只读取已定义的公开参数，canonical 固定为 `/calculator`。
 - 预算反算默认不使用缓存。输入和输出按互补比例计费；加权价为零单独显示，不进行除零计算。不能按单一线性档位估算的报价使用 `calculation: 'nonlinear'`。GPT 分位按每次提示及会话规则选择，单凭整月总量无法判定。GPT-5.5 标准档还可在预算模式中选用公开固定配比，按未取整的每百万 1.014 美元和 6.76 美元分别反算示例渠道及官方容量。
-- 工程验收包含 Typecheck、ESLint、Node 单元测试和 Nuxt 生产构建。`pnpm test:ssr` 遍历公开页面，核对唯一元数据、锚点与互链、固定 canonical、代码 SSR、资源、真实 404 和 sitemap。桌面 1440px、窄屏 320/390px 及 768px 视口用于交互验收。Cloudflare 兼容性通过临时 `NITRO_PRESET=cloudflare_module` 构建及本机 Workers 运行时验收。本地默认构建使用 Node。
+- 工程验收包含 Typecheck、ESLint、Node 单元测试和 Nuxt 生产构建。`pnpm test:ssr` 遍历公开页面，核对唯一元数据、锚点与互链、固定 canonical、代码 SSR、资源、真实 404 和 sitemap。桌面 1440px、窄屏 320/390px 及 768px 视口用于交互验收。Cloudflare 兼容性通过 `pnpm run build:cf` 构建及本机 Workers 运行时验收。本地默认构建使用 Node。
 
 ## Phase 5 系统状态
 
@@ -146,11 +176,11 @@ Node 实际读到了网关和三家厂商。该机的 workerd 能读取网关、
 | 服务商详情 | 3 | 3 | OpenAI、Anthropic、DeepSeek 的实质介绍及已核验接入范围 |
 | 模型详情 | 24 | 24 | 统一模型注册表、来源和本地化正文 |
 | 接入教程 | 2 | 2 | Codex CLI、Cherry Studio 的独立配置指南 |
-| 技术文档 | 10 | 10 | 已发布的 Document ID 和 Markdown 正文 |
-| **合计** | **47** | **47** | **94 个独立 URL** |
+| 技术文档 | 12 | 12 | 已发布的 Document ID 和 Markdown 正文 |
+| **合计** | **49** | **49** | **98 个独立 URL** |
 
-- `i18n/locales/{en,zh}.json` 管理带命名空间的界面消息，涵盖交互反馈、筛选、错误和无障碍标签。`app/copy/en.ts` 汇集已有英文编辑资源，`app/copy/zh.json` 保存对应中文资源。每种语言有 **231 个界面消息键和 658 个结构化字符串字段**。后者包括标题、描述、FAQ、步骤和单位。构建检查键、动态参数与发布模型的内容完整性。
-- 文档和接入教程按语言、文章分别生成异步模块。文档搜索仅加载当前语言的索引。中文 Markdown 首行记录所依据英文文件的 `source-sha256`，使用 `{#stable-id}` 保留对等章节锚点。英文修改后先核对译文，再用 `shasum -a 256 content/en/docs/<id>.md` 更新对应标记。构建逐篇校验指纹、章节与可执行代码块。当前两种语言各有 10 篇文档和 2 篇教程。
+- `i18n/locales/{en,zh}.json` 管理带命名空间的界面消息，涵盖交互反馈、筛选、错误和无障碍标签。`app/copy/en.ts` 汇集已有英文编辑资源，`app/copy/zh.json` 保存对应中文资源。每种语言有 **231 个界面消息键和 672 个结构化字符串字段**。后者包括标题、描述、FAQ、步骤和单位。构建检查键、动态参数与发布模型的内容完整性。
+- 文档和接入教程按语言、文章分别生成异步模块。文档搜索仅加载当前语言的索引。中文 Markdown 首行记录所依据英文文件的 `source-sha256`，使用 `{#stable-id}` 保留对等章节锚点。英文修改后先核对译文，再用 `shasum -a 256 content/en/docs/<id>.md` 更新对应标记。构建逐篇校验指纹、章节与可执行代码块。当前两种语言各有 12 篇文档和 2 篇教程。
 - 动态记录支持 `locales: { zh: 'draft' }` 和 `locales: { zh: 'noindex' }`。草稿译文排除在路由、搜索、翻页、语言切换和 hreflang 之外。已发布的 noindex 正文可以访问，但不进入语言替代链接或 sitemap。新内容默认要求完整双语资源，缺失关键内容或文档译文过期将阻止构建。切换器对缺译项显示不可用；已有内链需要指向原文时标注语言。
 - 页面通过 `getAvailableLocales()` 与 `getPublishedRoutes()` 取得实际语言覆盖，`getIndexableRoutes()` 和 `getSitemapEntries()` 决定正式 sitemap。短暂故障与运行指标不影响收录。每个 canonical 指向当前语言的无参数、无尾斜杠 URL。可索引内容在两种页面中互引 `en`、`zh-Hans`，`x-default` 指向同一英文页面。预览 head 中这些绝对地址均属于正式域名，便于上线前验收。
 - `og:url` 与 canonical 一致，OG 区域为 `en_US` 或 `zh_CN`。旧版 `/og-image.png` 展示了未限定工作负载的节省比例和缺少完整渠道验证的请求示例。该地址现在返回由项目现有 CodeToken 标识导出的 512×512 PNG，供两种语言共用。
@@ -204,7 +234,7 @@ pnpm audit:seo
 pnpm audit:business
 ```
 
-要验收收录模式，在隔离目录使用 `SEO_INDEXING_ENABLED=true` 构建、启动本机服务，再为三个 HTTP 审计设置 `CODETOKEN_AUDIT_MODE=indexable`。审计连接 `CODETOKEN_TEST_ORIGIN`，使用正式站 Host 和两个临时 Host，验证同一构建的不同响应。本机 Cloudflare 兼容性验证使用 `NITRO_PRESET=cloudflare_module`、Workers Static Assets 及 `nodejs_compat`，未在仓库配置生产部署。
+要验收收录模式，在隔离目录使用 `SEO_INDEXING_ENABLED=true` 构建、启动本机服务，再为三个 HTTP 审计设置 `CODETOKEN_AUDIT_MODE=indexable`。审计连接 `CODETOKEN_TEST_ORIGIN`，使用正式站 Host 和两个临时 Host，验证同一构建的不同响应。本机 Cloudflare 兼容性验证使用 `NITRO_PRESET=cloudflare_module`、Workers Static Assets 及 `nodejs_compat`。日常部署见上方 Cloudflare Workers 部署说明。
 
 ### Phase 6 验收记录
 

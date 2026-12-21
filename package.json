@@ -4,6 +4,10 @@
   "private": true,
   "scripts": {
     "build": "nuxt build",
+    "build:cf": "SEO_INDEXING_ENABLED=false NITRO_PRESET=cloudflare_module nuxt build && node scripts/build-cloudflare.mjs",
+    "preview:cf": "node scripts/preview-cloudflare.mjs",
+    "deploy:dry-run": "pnpm run build:cf && cf deploy --prebuilt --dry-run",
+    "deploy": "pnpm run build:cf && cf deploy --prebuilt",
     "dev": "nuxt dev",
     "generate": "nuxt generate",
     "preview": "nuxt preview",
@@ -29,11 +33,14 @@
     "vue-router": "^5.4.0"
   },
   "devDependencies": {
+    "@cloudflare/build-output-utils": "1.0.4",
     "@nuxt/eslint": "^1.17.0",
     "@types/node": "^24.19.4",
+    "cf": "1.2.0",
     "eslint": "^10.15.0",
     "highlight.js": "^11.12.0",
     "markdown-it": "^15.0.3",
+    "miniflare": "5.20261216.0",
     "typescript": "5.9.3",
     "vue-tsc": "^3.3.14"
   }

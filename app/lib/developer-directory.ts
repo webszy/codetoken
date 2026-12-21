@@ -22,10 +22,10 @@ export const docSeo = (doc: DocPage, title = `${doc.title} · CodeToken Docs`) =
   title,
   description: doc.description,
 })
-export function filterIntegrations(q: string, category: string, provider: string, status: string) {
+export function filterIntegrations(q: string, category: string, provider: string, status: string, names?: Record<string, { name: string }>) {
   return integrations.filter(
     (t) =>
-      [t.name, t.guideName, t.setupDocId?.replaceAll('-', ' ')].some(name => name?.toLowerCase().includes(q.trim().toLowerCase())) &&
+      [t.name, names?.[t.id]?.name, t.guideName, t.setupDocId?.replaceAll('-', ' ')].some(name => name?.toLowerCase().includes(q.trim().toLowerCase())) &&
       (!category || t.category === category) &&
       (!provider || t.supportedProviderIds.some((id) => id === provider)) &&
       (!status || t.status === status),

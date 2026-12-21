@@ -82,7 +82,16 @@ test('only verified complete clients get setup pages, with explicit model and pr
     ['codex'],
   )
   assert.equal(filterIntegrations('', '', 'anthropic', 'supported').length, 0)
-  assert.deepEqual(integrations.map(t => t.id), ['codex', 'claude-code', 'cherry-studio'])
+  assert.deepEqual(filterIntegrations('', '', '', 'unavailable').map(t => t.id), ['gemini', 'antigravity'])
+  for (const id of ['deepseek-harness', 'hermes-agent']) {
+    const tool = integrations.find(t => t.id === id)
+    assert.equal(tool.status, 'documented')
+    assert.equal(tool.setupDocId, id)
+    assert.equal(getDocBySlug(id).id, id)
+    assert.equal(getIntegrationBySlug(id), undefined)
+    assert.deepEqual(tool.supportedModelIds, [])
+    assert.deepEqual(tool.supportedProviderIds, [])
+  }
   assert.deepEqual(filterIntegrations('SDK', '', '', ''), [])
   assert.equal(filterIntegrations('Codex App', '', '', '')[0].setupDocId, 'codex-app')
   assert.equal(filterIntegrations('Codex CLI', '', '', '')[0].guideId, 'codex')
@@ -164,6 +173,28 @@ test('custom API guides use protocol-specific base URLs and manual provider setu
     assert.equal(env.ANTHROPIC_BASE_URL, clientEndpoints['claude-code'].baseUrl)
     assert.equal(env.ANTHROPIC_AUTH_TOKEN, 'YOUR_API_KEY')
     assert.equal(env.ANTHROPIC_API_KEY, undefined)
+  }
+})
+
+test('Harness and Hermes guides distinguish direct endpoints, local routing and session commands', () => {
+  const chinese = loadGuideLibrary(fileURLToPath(new URL('../content/zh/', import.meta.url)))
+  for (const guides of [library, chinese]) {
+    const harness = guides['docs/deepseek-harness']
+    const hermes = guides['docs/hermes-agent']
+    const code = guide => guide.blocks.filter(b => b.kind === 'code').map(b => b.text)
+    assert.match(code(harness)[0], /^dsh plugin --profile web add github:MarvekG\/deepseek-harness-model-config\ndsh web$/)
+    assert.ok(harness.searchText.includes(clientEndpoints['deepseek-harness'].baseUrl))
+    assert.ok(code(harness).includes(clientEndpoints.magpie.baseUrl))
+    assert.match(harness.searchText, /magpie (gateway key|网关密钥)/)
+    const [wizard, url, config, start] = code(hermes)
+    assert.equal(wizard, 'hermes model')
+    assert.equal(url, clientEndpoints['hermes-agent'].baseUrl)
+    assert.ok(config.includes(`base_url: "${url}"`))
+    assert.match(config, /provider: custom/)
+    assert.match(config, /key_env: CODETOKEN_API_KEY/)
+    assert.equal(start, 'hermes')
+    assert.match(hermes.searchText, /custom endpoint/)
+    assert.match(hermes.searchText, /\/model/)
   }
 })
 

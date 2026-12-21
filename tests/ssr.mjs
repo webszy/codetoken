@@ -46,7 +46,12 @@ test('both homepages feature the selected coding tools and link to published gui
     assert.equal(targets[0], prefix + '/docs/codex-app')
     assert.equal(targets[1], prefix + '/docs/claude-code')
     assert.ok(DomUtils.getElementsByTagName('a', cards[0]).some(a => a.attribs.href === prefix + '/integrations/codex'))
-    for (const href of targets.slice(2)) assert.match(href, /^https:\/\//)
+    assert.equal(targets[2], prefix + '/docs/deepseek-harness')
+    assert.equal(targets[5], prefix + '/docs/hermes-agent')
+    for (const i of [3, 4]) {
+      assert.match(targets[i], /^https:\/\//)
+      assert.ok(DomUtils.textContent(cards[i]).includes(prefix ? '尚未接入' : 'Not integrated'))
+    }
     assert.doesNotMatch(mainOf(html), /cherry[- ]?studio/i)
     const description = DomUtils.findOne(node => node.name === 'meta' && node.attribs.name === 'description', document.children)
     assert.doesNotMatch(description.attribs.content, /cherry[- ]?studio/i)
@@ -67,30 +72,39 @@ test('the homepage heading highlights three words in reading order in each langu
   }
 })
 
-test('both homepages render Astra Standard rates for both context lengths in the pricing advantage section', async () => {
-  for (const [path, locale, pending] of [
-    ['/', 'en', 'Gateway pricing pending'],
-    ['/zh', 'zh-Hans', '渠道价格待确认'],
+test('both homepages compare Astra Standard and provisional CodeToken rates for each tier', async () => {
+  for (const [path, locale, estimate, note] of [
+    ['/', 'en', 'CodeToken estimate', 'Final charges appear on the API platform.'],
+    ['/zh', 'zh-Hans', 'CodeToken 预估价', '实际扣费以 API 平台账单为准。'],
   ]) {
     const document = parseDocument(await documentAt(path))
     const section = DomUtils.getElementById('advantage', document.children)
     assert.match(DomUtils.textContent(DomUtils.getElementsByTagName('h2', section)[0]), /GPT-6\.3 Astra/)
-    const [header, ...rows] = DomUtils.getElementsByTagName('tr', section)
     const cells = row => DomUtils.getChildren(row).filter(node => node.name === 'th' || node.name === 'td').map(node => DomUtils.textContent(node).trim())
-    assert.match(cells(header)[1], /≤272K/)
-    assert.match(cells(header)[2], />272K/)
+    const header = cells(DomUtils.getElementsByTagName('tr', section)[0])
+    assert.equal(header.length, 4)
+    assert.ok(header[3].includes(estimate))
+    assert.match(header[3], /0\.12×/)
     const expected = [
-      ['Uncached input', '未缓存输入', 8, 16],
-      ['Output', '输出', 40, 60],
-      ['Cached input', '缓存命中', 0.4, 0.8],
-      ['Cache write (30 min)', '缓存写入（30 分钟）', 10, 20],
-      ['Cache write (12 hr)', '缓存写入（12 小时）', 20, 40],
+      ['Uncached input', '未缓存输入', 8, 16, 0.96, 1.92],
+      ['Output', '输出', 40, 60, 4.8, 7.2],
+      ['Cached input', '缓存命中', 0.4, 0.8, 0.048, 0.096],
+      ['Cache write (30 min)', '缓存写入（30 分钟）', 10, 20, 1.2, 2.4],
+      ['Cache write (12 hr)', '缓存写入（12 小时）', 20, 40, 2.4, 4.8],
     ]
-    assert.deepEqual(rows.map(cells), expected.map(([en, zh, short, long]) => [
-      path === '/' ? en : zh, formatUsd(short, locale), formatUsd(long, locale),
-    ]))
-    assert.ok(DomUtils.textContent(section).includes(pending))
-    assert.doesNotMatch(DomUtils.textContent(section), /GPT-5\.5|85%|0\.15×/)
+    const groups = DomUtils.getElementsByTagName('tbody', section)
+    assert.equal(groups.length, expected.length)
+    for (const [i, group] of groups.entries()) {
+      const [en, zh, short, long, shortEstimate, longEstimate] = expected[i]
+      const [first, second] = DomUtils.getElementsByTagName('tr', group).map(cells)
+      assert.equal(first[0], path === '/' ? en : zh)
+      assert.match(first[1], /≤272K/)
+      assert.match(second[0], />272K/)
+      assert.deepEqual(first.slice(2), [formatUsd(short, locale), formatUsd(shortEstimate, locale)])
+      assert.deepEqual(second.slice(1), [formatUsd(long, locale), formatUsd(longEstimate, locale)])
+    }
+    assert.ok(DomUtils.textContent(section).includes(note))
+    assert.doesNotMatch(DomUtils.textContent(section), /Gateway pricing pending|渠道价格待确认|GPT-5\.5|85%|0\.15×/)
     assert.ok(DomUtils.getElementsByTagName('a', section).some(link => link.attribs.href.startsWith('https://developers.openai.com/api/docs/models/gpt-6.3-astra')))
   }
 })
@@ -186,6 +200,7 @@ test('invalid slugs, API aliases, preview fixtures and unfinished pages return H
     '/zh/models/missing',
     '/integrations/missing', '/integrations/claude-code', '/integrations/openai-sdk',
     '/docs/missing', '/docs/billing/unknown', '/docs/api-reference/anthropic', '/docs/api-reference/openai',
+    '/integrations/deepseek-harness', '/integrations/hermes-agent', '/integrations/gemini', '/integrations/antigravity',
     '/zh/docs/unknown', '/zh/integrations/claude-code',
     '/zh/status/missing', '/en/status', '/status/missing',
   ]) {
@@ -208,12 +223,16 @@ test('integration cards link to localized Docs and keep the CLI guide separate',
     const directory = mainOf(await documentAt(path))
     assert.doesNotMatch(directory, /OpenAI SDK|openai-sdk|value="sdk"/i)
     const cards = DomUtils.getElementsByTagName('article', parseDocument(directory).children)
-    assert.equal(cards.length, 3)
+    assert.equal(cards.length, 7)
     const links = cards.map(card => DomUtils.getElementsByTagName('a', card).map(a => a.attribs.href))
     assert.deepEqual(links, [
       [prefix + '/docs/codex-app', prefix + '/integrations/codex'],
       [prefix + '/docs/claude-code'],
+      [prefix + '/docs/deepseek-harness'],
+      [prefix + '/docs/hermes-agent'],
+      ['https://antigravity.google/'],
       [prefix + '/integrations/cherry-studio'],
+      ['https://gemini.google.com/'],
     ])
     for (const i of [0, 1]) {
       const doc = parseDocument(mainOf(await documentAt(links[i][0])))
@@ -224,6 +243,22 @@ test('integration cards link to localized Docs and keep the CLI guide separate',
     const documented = mainOf(await documentAt(path + '?status=documented'))
     assert.ok(hrefs(documented).includes(prefix + '/docs/claude-code'))
     assert.ok(!hrefs(documented).includes(prefix + '/docs/codex-app'))
+    for (const slug of ['deepseek-harness', 'hermes-agent']) {
+      assert.ok(hrefs(documented).includes(prefix + '/docs/' + slug))
+      const page = mainOf(await documentAt(prefix + '/docs/' + slug))
+      assert.match(page, /id="check-the-first-request"/)
+      assert.match(page, /id="restore-client"/)
+      assert.ok(hrefs(page).includes(prefix + '/docs/supported-models'))
+    }
+    const unavailable = mainOf(await documentAt(path + '?status=unavailable'))
+    const pendingCards = DomUtils.getElementsByTagName('article', parseDocument(unavailable).children)
+    assert.equal(pendingCards.length, 2)
+    assert.deepEqual(pendingCards.map(card => DomUtils.getElementsByTagName('a', card)[0].attribs.href),
+      ['https://antigravity.google/', 'https://gemini.google.com/'])
+    for (const card of pendingCards) {
+      assert.ok(DomUtils.textContent(card).includes(prefix ? '尚未接入' : 'Not integrated'))
+      assert.doesNotMatch(DomUtils.textContent(card), /pending verification|待核验|Hermes Agent|DeepSeek Harness/)
+    }
   }
 })
 

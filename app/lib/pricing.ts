@@ -6,6 +6,12 @@ export const validRate = (value: unknown): value is number =>
   typeof value === 'number' && Number.isFinite(value) && value >= 0
 const validCount = (value: number) => Number.isSafeInteger(value) && value >= 0
 
+export function scaleRate(price: number | undefined, multiplier: number | undefined) {
+  if (!validRate(price) || !validRate(multiplier)) return undefined
+  const value = price * multiplier
+  return validRate(value) ? value : undefined
+}
+
 export interface ResolvedPricing {
   official: TokenPrices
   effective: TokenPrices
@@ -34,13 +40,9 @@ export function resolvePricing(
     const multiplier = quote.multipliers?.[kind] ?? quote.multiplier ?? providerMultiplier
     if (override !== undefined) {
       if (validRate(override)) effective[kind] = override
-    } else if (
-      validRate(price) &&
-      validRate(multiplier) &&
-      (!quote.multiplierKinds || quote.multiplierKinds.includes(kind))
-    ) {
-      const value = price * multiplier
-      if (validRate(value)) effective[kind] = value
+    } else if (!quote.multiplierKinds || quote.multiplierKinds.includes(kind)) {
+      const value = scaleRate(price, multiplier)
+      if (value !== undefined) effective[kind] = value
     }
   }
   const comparable =

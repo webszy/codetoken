@@ -9,6 +9,7 @@ export function useDeveloperDirectory() {
   const docs = getPublishedDocs().filter(d => getAvailableLocales(docPath(d)).includes(locale)).map(d => ({ ...d, ...articles[d.id]! }))
   const localizeTool = (tool: Integration) => ({
     ...tool,
+    name: clients[tool.id]?.name ?? tool.name,
     description: clients[tool.id]?.description ?? '',
     compatibility: clients[tool.id]?.compatibility ?? '',
   })

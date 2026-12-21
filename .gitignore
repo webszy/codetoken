@@ -11,3 +11,7 @@ dist
 .env.*
 !.env.example
 .playwright-cli
+.cloudflare/
+.dev.vars
+.dev.vars.*
+.openidea/

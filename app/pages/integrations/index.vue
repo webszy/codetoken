@@ -2,7 +2,7 @@
 import { integrations } from '~/data/integrations'
 import { getProviders } from '~/lib/catalog'
 import { filterIntegrations } from '~/lib/developer-directory'
-const { developerPages, toolCategories, toolStatuses } = useSiteCopy()
+const { developerPages, toolCategories, toolStatuses, clients } = useSiteCopy()
 const { homeCrumb, integrationsCrumb } = useNavigationCrumbs()
 const { toolCard } = useDeveloperDirectory()
 const crumbs = [homeCrumb, integrationsCrumb]
@@ -24,7 +24,7 @@ watch(filters, () => {
   void router.replace({ path: route.path, query, hash: route.hash })
 })
 const results = computed(() =>
-  filterIntegrations(filters.q, filters.category, filters.provider, filters.status).map(toolCard),
+  filterIntegrations(filters.q, filters.category, filters.provider, filters.status, clients).map(toolCard),
 )
 const categories = Object.entries(toolCategories).filter(([id]) =>
   integrations.some((t) => t.category === id),

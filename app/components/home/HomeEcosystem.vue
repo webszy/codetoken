@@ -1,5 +1,5 @@
 <script setup lang="ts">
-const { home } = useSiteCopy()
+const { home, toolStatuses } = useSiteCopy()
 const tools = useHomeTools()
 </script>
 
@@ -22,7 +22,7 @@ const tools = useHomeTools()
             <p v-if="item.description" class="ct-body mb-2">{{ item.description }}</p>
             <ToolGuideLinks v-if="item.guides.length" :guides="item.guides" :name="item.name" />
             <template v-else>
-              <span class="ct-muted mt-auto text-sm">{{ $t('guides.pendingShort') }}</span>
+              <span class="ct-muted mt-auto text-sm">{{ item.status === 'unavailable' ? toolStatuses.unavailable : $t('guides.pendingShort') }}</span>
               <a class="ct-link" :href="item.websiteUrl" rel="external noopener">{{ item.name }} {{ $t('common.website') }}</a>
             </template>
           </div>

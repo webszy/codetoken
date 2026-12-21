@@ -11,7 +11,7 @@ export const toolStatuses: Record<IntegrationStatus, string> = {
   documented: 'Guide available',
   experimental: 'Experimental',
   'coming-soon': 'Coming Soon',
-  unavailable: 'Unavailable',
+  unavailable: 'Not integrated',
   unknown: 'Unknown',
 }
 export const docCategories: Record<DocCategory, string> = {
@@ -25,7 +25,7 @@ export const developerPages = {
   integrations: {
     title: 'AI Coding Tool Integrations | CodeToken',
     description:
-      'Set up Codex App and Claude Code with CC Switch or Magpie, or follow the Codex CLI and Cherry Studio guides.',
+      'Find setup guides for Codex, Claude Code, DeepSeek Harness, Hermes Agent and Cherry Studio, and check which tools have a CodeToken integration.',
   },
   calculator: {
     title: 'AI API Token Cost Calculator | CodeToken',

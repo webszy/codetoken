@@ -1,4 +1,4 @@
-<!-- source-sha256: c85118d1297723c278ce927beb37fd0ee555d2f2f11d6bba4ebf672929cbde86 -->
+<!-- source-sha256: 823951def6d982e238e853054ff6ef9c8eb5ec32e0de023c2fe6e010d5c8b9a6 -->
 
 ## 网关主机地址 {#gateway-origin}
 
@@ -17,6 +17,9 @@ CodeToken 的 API 网关与管理平台共用以下主机。在 CC Switch 或 Ma
 | [Codex App](/docs/codex-app#codex-cc-switch) 和 [Codex CLI](/integrations/codex) | CC Switch 的 `base_url`，使用 Responses | `{{codexBaseUrl}}`，不追加 `/responses`。 |
 | [Claude Code](/docs/claude-code#claude-cc-switch) | CC Switch 的 `ANTHROPIC_BASE_URL`，使用 Messages | `{{claudeBaseUrl}}`，不追加 `/v1/messages`。 |
 | Magpie · [Codex App](/docs/codex-app#magpie) / [Claude Code](/docs/claude-code#magpie) | 只填已开通的协议 | OpenAI 兼容填 `{{codexBaseUrl}}`，Anthropic 兼容填 `{{claudeBaseUrl}}`。客户端保留 Magpie 写入的本地地址。 |
+| [DeepSeek Harness 直连](/docs/deepseek-harness#custom-api) | 自定义模型 API 的基础 URL | OpenAI 兼容协议填 `{{harnessBaseUrl}}`。 |
+| [DeepSeek Harness 通过 Magpie 转发](/docs/deepseek-harness#magpie) | Magpie 本地网关的 OpenAI 兼容地址 | 同机默认地址为 `{{magpieLocalUrl}}`，端口和网关密钥以 Magpie 显示为准。 |
+| [Hermes Agent](/docs/hermes-agent#custom-endpoint) | Custom endpoint 的 API base URL | Chat Completions 示例为 `{{hermesBaseUrl}}`，不追加操作路径。 |
 | [Cherry Studio](/integrations/cherry-studio) | OpenAI 格式服务商的 API 地址字段 | 填写 `{{cherryBaseUrl}}`，末尾不加 `/v1`。 |
 
 ## 已核验的协议范围 {#protocol-coverage}

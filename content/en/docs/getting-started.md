@@ -11,6 +11,8 @@ Choose one setup method for your client.
 
 - [Codex App for desktop](/docs/codex-app) · [Custom API in CC Switch](/docs/codex-app#codex-cc-switch) / [Route through Magpie](/docs/codex-app#magpie)
 - [Claude Code in the terminal](/docs/claude-code) · [Custom API in CC Switch](/docs/claude-code#claude-cc-switch) / [Route through Magpie](/docs/claude-code#magpie)
+- [DeepSeek Harness](/docs/deepseek-harness) · [Community plugin](/docs/deepseek-harness#plugin) / [Magpie gateway address](/docs/deepseek-harness#magpie)
+- [Hermes Agent](/docs/hermes-agent) · [Custom endpoint wizard](/docs/hermes-agent#custom-endpoint) / [Manual YAML setup](/docs/hermes-agent#config-yaml)
 - [Codex CLI](/integrations/codex#setup-guide) · Run a command in a local Git repository.
 - [Cherry Studio](/integrations/cherry-studio#setup-guide) · Add a provider and fetch available models.
 
@@ -20,4 +22,4 @@ Send “Reply only with OK” and check the time, key, model and billing group i
 
 ## Restore your previous setup {#restore-client}
 
-Follow the steps for [Codex App](/docs/codex-app#restore-client) or [Claude Code](/docs/claude-code#restore-client).
+Follow the steps for [Codex App](/docs/codex-app#restore-client), [Claude Code](/docs/claude-code#restore-client), [DeepSeek Harness](/docs/deepseek-harness#restore-client) or [Hermes Agent](/docs/hermes-agent#restore-client).

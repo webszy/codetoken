@@ -4,6 +4,9 @@ const gatewayOrigin = 'https://api.codetoken.cloud'
 export const clientEndpoints = {
   codex: { mode: 'custom', baseUrl: `${gatewayOrigin}/v1` },
   'claude-code': { mode: 'custom', baseUrl: gatewayOrigin },
+  'deepseek-harness': { mode: 'custom', baseUrl: `${gatewayOrigin}/v1` },
+  'hermes-agent': { mode: 'custom', baseUrl: `${gatewayOrigin}/v1` },
+  magpie: { mode: 'local', baseUrl: 'http://127.0.0.1:3425/v1' },
   'cherry-studio': { mode: 'address', baseUrl: gatewayOrigin },
 } as const
 

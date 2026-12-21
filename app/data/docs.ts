@@ -24,6 +24,20 @@ const en = [
     'Set up a custom API in CC Switch or Magpie and check the active model in a new Claude Code session.',
   ],
   [
+    'deepseek-harness',
+    'deepseek-harness',
+    'start',
+    'Set up DeepSeek Harness',
+    'Connect DeepSeek Harness through a custom model API, an optional community plugin or a local Magpie gateway. Check which key and model handled the request.',
+  ],
+  [
+    'hermes-agent',
+    'hermes-agent',
+    'start',
+    'Add a custom endpoint to Hermes Agent',
+    'Use hermes model or config.yaml to set a custom base URL, API key and model ID in Hermes Agent, then verify a new session.',
+  ],
+  [
     'authentication',
     'authentication',
     'start',
@@ -35,7 +49,7 @@ const en = [
     'base-url',
     'reference',
     'Gateway address and client endpoints',
-    'Compare the base URLs for custom providers in CC Switch and Magpie with the API address used by Cherry Studio.',
+    'Compare base URLs for CC Switch, Magpie, DeepSeek Harness, Hermes Agent and Cherry Studio.',
   ],
   [
     'supported-models',
@@ -82,7 +96,7 @@ export const docs: DocPage[] = en.map(([id, slug, category, title, description])
   description,
   status: 'published',
   indexable: true,
-  updatedAt: ['getting-started', 'codex-app', 'claude-code', 'authentication', 'base-url', 'supported-models', 'errors', 'troubleshooting'].includes(id)
-    ? '2026-12-20'
-    : '2026-12-02',
+  updatedAt: ['getting-started', 'deepseek-harness', 'hermes-agent', 'base-url'].includes(id)
+    ? '2026-12-21'
+    : ['pricing', 'token-usage'].includes(id) ? '2026-12-02' : '2026-12-20',
 }))

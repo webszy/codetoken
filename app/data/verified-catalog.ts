@@ -91,6 +91,8 @@ function claudeRelease(family: string, version: string, date: string): Model {
 
 const live12 = openaiRelease('GPT-Live-1.2', '2026-12-18', 'live', ['video-input'])
 export const homePricingModel = openaiRelease('GPT-6.3 Astra', '2026-12-11', 'text', ['audio-input'])
+// Homepage comparison only. Keep provisional rates out of confirmed gateway pricing.
+export const homePricingEstimateMultiplier = 0.12
 const live11 = openaiRelease('GPT-Live-1.1', '2026-11-19', 'live')
 const astra62 = openaiRelease('GPT-6.2 Astra', '2026-11-17')
 const sol62 = openaiRelease('GPT-6.2 Sol', '2026-11-17')

@@ -13,7 +13,7 @@
       "copied": "已复制",
       "copyFailed": "请选中并复制网关地址",
       "clients": "接入教程",
-      "otherTools": "其他编程工具",
+      "otherTools": "尚未接入",
       "gateway": "API 网关",
       "providers": "模型服务商",
       "request": "请求",
@@ -25,28 +25,13 @@
       "providers": "模型服务商",
       "tools": "开发工具"
     },
-    "toolProfiles": {
-      "deepseek-harness": {
-        "name": "DeepSeek Harness",
-        "description": "用 DeepSeek 的开源框架构建智能体，通过插件扩展功能。"
-      },
-      "gemini": {
-        "name": "Gemini",
-        "description": "用 Google 的 AI 助手解释代码片段，或一起排查报错。"
-      },
-      "antigravity": {
-        "name": "反重力",
-        "description": "在 Google Antigravity 中与编程智能体协作，从规划改动到编写和验证代码。"
-      },
-      "hermes-agent": {
-        "name": "Hermes Agent",
-        "description": "在终端中运行 Nous Research 的智能体，在不同任务间复用已有技能。"
-      }
-    },
     "advantage": {
       "eyebrow": "OpenAI API · 标准档",
       "accent": "Token 定价",
-      "description": "以下为每百万 Token 的美元单价。整次请求按输入长度对应的档位计费。"
+      "description": "以下为每百万 Token 的美元单价。整次请求按输入长度对应的档位计费。",
+      "inputLength": "输入长度",
+      "estimate": "CodeToken 预估价",
+      "checked": "OpenAI 价格核验日期"
     },
     "capacityNote": "按相同模型、Token 配比和线性单价估算。实际扣费以 API 平台分组为准。",
     "features": {
@@ -844,7 +829,7 @@
   "developerPages": {
     "integrations": {
       "title": "AI 编程工具接入指南 | CodeToken",
-      "description": "通过 CC Switch 或 Magpie 配置 Codex App 和 Claude Code，也可查看 Codex CLI 和 Cherry Studio 的接入步骤。"
+      "description": "查看 Codex、Claude Code、DeepSeek Harness、Hermes Agent 和 Cherry Studio 的配置教程，了解各工具的 CodeToken 接入状态。"
     },
     "calculator": {
       "title": "AI Token 费用计算器 — API 成本与预算估算 | CodeToken",
@@ -872,7 +857,7 @@
     "supported": "已支持",
     "experimental": "实验性支持",
     "coming-soon": "即将上线",
-    "unavailable": "不可用",
+    "unavailable": "尚未接入",
     "unknown": "待核验",
     "documented": "已有教程"
   },
@@ -1146,7 +1131,7 @@
     },
     "base-url": {
       "title": "网关地址与客户端端点",
-      "description": "对照 CC Switch、Magpie 的自定义 API 基础地址与 Cherry Studio 的 API 地址。"
+      "description": "对照 CC Switch、Magpie、DeepSeek Harness、Hermes Agent 和 Cherry Studio 的基础地址与填写方式。"
     },
     "supported-models": {
       "title": "查找密钥支持的模型",
@@ -1167,20 +1152,51 @@
     "troubleshooting": {
       "title": "排查客户端配置问题",
       "description": "处理空模型列表和未激活的 Codex 配置，整理向支持人员反馈所需的信息。"
+    },
+    "deepseek-harness": {
+      "title": "配置 DeepSeek Harness",
+      "description": "通过自定义模型 API、可选的社区插件或 Magpie 本地网关连接 DeepSeek Harness，核对实际使用的密钥和模型。"
+    },
+    "hermes-agent": {
+      "title": "为 Hermes Agent 添加自定义端点",
+      "description": "通过 hermes model 向导或 config.yaml 设置 Hermes Agent 的基础地址、API Key 和模型 ID，再用新会话验证。"
     }
   },
   "clients": {
     "codex": {
+      "name": "Codex",
       "description": "在 CC Switch 中新增自定义 API 供应商 CodeToken，用 Codex CLI 验证密钥。",
       "compatibility": "Codex 自定义供应商"
     },
     "claude-code": {
+      "name": "Claude Code",
       "description": "配置 Claude Code 前，请核对计费分组的协议、鉴权方式和模型 ID。",
       "compatibility": "Anthropic Messages 直连或 Magpie 转发"
     },
     "cherry-studio": {
+      "name": "Cherry Studio",
       "description": "以 OpenAI 格式添加 CodeToken，获取密钥可用的模型后即可在桌面端开始对话。",
       "compatibility": "OpenAI 格式客户端"
+    },
+    "deepseek-harness": {
+      "name": "DeepSeek Harness",
+      "description": "在 DeepSeek Harness 中添加自定义模型提供商，或通过 Magpie 转发。",
+      "compatibility": "自定义模型 API 或 Magpie 转发"
+    },
+    "hermes-agent": {
+      "name": "Hermes Agent",
+      "description": "通过终端向导或 config.yaml 为 Hermes Agent 添加自定义端点。",
+      "compatibility": "OpenAI 兼容自定义端点"
+    },
+    "gemini": {
+      "name": "Gemini",
+      "description": "用 Google 的 AI 助手解释代码片段，或一起排查报错。",
+      "compatibility": "Gemini 网页版"
+    },
+    "antigravity": {
+      "name": "反重力",
+      "description": "在 Google Antigravity 中与编程智能体协作，从规划改动到编写和验证代码。",
+      "compatibility": "Google Antigravity"
     }
   },
   "mediaLabels": {

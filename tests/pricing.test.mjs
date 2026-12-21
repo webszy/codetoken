@@ -5,6 +5,7 @@ import {
   priceAdvantage,
   readAmount,
   resolvePricing,
+  scaleRate,
   tokenMultiplier,
   usageToCost,
 } from '../app/lib/pricing.ts'
@@ -12,6 +13,15 @@ import { mockCatalog } from '../app/data/mock/catalog.ts'
 import { catalogSource } from '../app/data/catalog-source.ts'
 import { models } from '../app/data/models.ts'
 import { pricing } from '../app/data/pricing.ts'
+
+test('rate scaling preserves fractional prices, zero and unavailable rates', () => {
+  assert.equal(scaleRate(0.4, 0.12), 0.048)
+  assert.equal(scaleRate(0, 0.12), 0)
+  assert.equal(scaleRate(undefined, 0.12), undefined)
+  assert.equal(scaleRate(8, undefined), undefined)
+  assert.equal(scaleRate(8, -1), undefined)
+  assert.equal(scaleRate(Number.MAX_VALUE, 2), undefined)
+})
 
 function quote(overrides = {}) {
   return {

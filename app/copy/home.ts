@@ -19,7 +19,7 @@ export const home = {
     copied: 'Copied!',
     copyFailed: 'Select and copy the endpoint',
     clients: 'Setup guides',
-    otherTools: 'Other coding tools',
+    otherTools: 'Not integrated',
     gateway: 'API Gateway',
     providers: 'Model providers',
     request: 'Request',
@@ -28,28 +28,13 @@ export const home = {
       'Conceptual request flow. A client sends a request through CodeToken to a model provider and receives a response.',
   },
   clients: { title: 'Providers & coding tools', providers: 'AI providers', tools: 'Developer tools' },
-  toolProfiles: {
-    'deepseek-harness': {
-      name: 'DeepSeek Harness',
-      description: 'Build an agent with DeepSeek’s open-source harness and extend it with plugins.',
-    },
-    gemini: {
-      name: 'Gemini',
-      description: 'Ask Google’s AI assistant to explain a code snippet or help debug an error.',
-    },
-    antigravity: {
-      name: 'Google Antigravity',
-      description: 'Work with coding agents to plan, implement and verify changes to a project.',
-    },
-    'hermes-agent': {
-      name: 'Hermes Agent',
-      description: 'Run the Nous Research agent in your terminal and reuse skills across tasks.',
-    },
-  },
   advantage: {
     eyebrow: 'OpenAI API · Standard',
     accent: 'token pricing.',
     description: 'Prices are in US dollars per million tokens. Input length determines the rate for the entire request.',
+    inputLength: 'Input length',
+    estimate: 'CodeToken estimate',
+    checked: 'OpenAI rates checked',
   },
   capacityNote:
     'Capacity assumes the same model, token mix, and linear rates. Your API platform group determines billing.',

@@ -18,7 +18,7 @@ const suppliers = computed(() => getProviders().filter((p) => props.tool.support
       <h3>{{ tool.name }}</h3>
       <p v-if="tool.description" class="ct-body">{{ tool.description }}</p>
     </div>
-    <dl class="card-facts">
+    <dl v-if="tool.status !== 'unavailable'" class="card-facts">
       <div>
         <dt>{{ $t('catalog.provider') }}</dt>
         <dd>
@@ -34,6 +34,9 @@ const suppliers = computed(() => getProviders().filter((p) => props.tool.support
       </div>
     </dl>
     <ToolGuideLinks v-if="tool.guides.length" :guides="tool.guides" :name="tool.name" />
+    <a v-else-if="tool.status === 'unavailable'" class="ct-link mt-auto" :href="tool.websiteUrl" rel="external noopener">
+      {{ tool.name }} {{ $t('common.website') }} ↗
+    </a>
     <span v-else class="ct-muted text-sm">{{ $t('guides.pending') }}</span>
   </article>
 </template>
